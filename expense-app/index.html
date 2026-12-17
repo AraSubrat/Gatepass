@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Our expenses</title>
-<meta name="claude:search" content="A shared household expense tracker for two people, built like a phone app. Add spending by hand with category chips, or paste a bank SMS or upload a receipt photo and let Claude fill in amount, merchant, category and date. Shows the credit card billing cycle's total (for example 22nd to 21st) against a budget, daily spending bars, a category breakdown and who spent what, on a deep navy screen. Similar to a budgeting or spend-tracking app.">
+<meta name="claude:search" content="A shared household expense tracker for two people, built like a phone app. Add spending by hand with category chips, or paste a bank SMS or upload a receipt photo and let Claude fill in amount, merchant, category and date. Attach statement screenshots per cycle and compare the bill with what was tracked. Shows the credit card billing cycle's total (for example 22nd to 21st) against a budget, daily spending bars, a category breakdown and who spent what, on a deep navy screen. Similar to a budgeting or spend-tracking app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1433">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,6 +97,20 @@ textarea{min-height:110px;resize:vertical}
 .toast button{border:0;background:#0b1433;color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font-weight:700}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .editing{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:8px}
+.bill .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.bill .th{position:relative;width:88px;height:116px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:#0b1433;padding:0}
+.bill .th img{width:100%;height:100%;object-fit:cover;display:block}
+.bill .th.add{display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--mute);cursor:pointer;border-style:dashed}
+.bill .th.add input{display:none}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cmp div{background:#0b1433;border-radius:12px;padding:10px}
+.cmp b{display:block;font-family:"Red Hat Display";font-size:19px}
+.cmp .warn b{color:var(--acc)}.cmp .ok b{color:var(--teal)}
+.lb{position:fixed;inset:0;background:#000d;z-index:20;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.lb[hidden]{display:none}
+.lb .bar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:8px}
+.lb .sc{flex:1;overflow:auto;text-align:center}
+.lb img{max-width:100%;height:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -117,6 +131,17 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="days" id="days" aria-hidden="true"></div>
   <div class="daylbl"><span id="dfirst"></span><span id="dmid"></span><span id="dlast"></span></div>
   <div class="who" id="who"></div>
+</section>
+
+<section class="bill" aria-label="Card statement">
+  <h2>Card statement</h2>
+  <div class="cmp" id="cmp" hidden></div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="actions" id="billacts" hidden>
+    <button class="btn ghost" id="billread" type="button">Read amount again</button>
+    <button class="btn ghost" id="billscan" type="button">Find missing expenses</button>
+  </div>
+  <p class="note" id="billnote">Add screenshots of this cycle's statement. Claude reads the total and due date and compares them with what you've tracked.</p>
 </section>
 
 
@@ -180,6 +205,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </div>
 </div>
 
+<div class="lb" id="lb" hidden role="dialog" aria-label="Statement screenshot"><div class="bar"><button class="btn ghost" id="lbdel" type="button">Remove</button><button class="btn" id="lbclose" type="button">Close</button></div><div class="sc"><img id="lbimg" alt="Statement screenshot"></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo" hidden>Undo</button></div>
 
 <script>
@@ -197,6 +223,7 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>ymd(new Date());
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 
+let assets=null,bills={},billBusy=false,lbAt=-1;
 let db=null,usr=null,sample=null,me='',canWrite=true;
 const items=new Map();
 let settings={budget:0,cur:'INR',cycle:22};
@@ -250,6 +277,7 @@ function render(){
   const mx=Math.max(...per,1),avg=total/Math.max(1,dayNo);
   $('days').innerHTML=per.map((v,i)=>`<div style="height:${v/mx*100}%" class="${v>avg*1.8&&v>0?'hi':''}${isNow&&i+1===dayNo?' today':''}" title="${esc(short(new Date(cs.getTime()+i*DAY+432e5)))}: ${esc(fmt(v,true))}"></div>`).join('');
   $('dfirst').textContent=short(cs);$('dmid').textContent=short(new Date(cs.getTime()+Math.floor(dim/2)*DAY+432e5));$('dlast').textContent=short(ce);
+  renderBill(total);
   /* by person */
   const byp={};for(const[,e]of mi){const k=e.by||'';byp[k]=(byp[k]||0)+(+e.amt||0)}
   const pk=Object.keys(byp);loadNames(pk);
@@ -329,8 +357,8 @@ $('cur').addEventListener('change',()=>{settings.cur=$('cur').value;render();sav
 
 /* auto-fill */
 let photo=null,found=[];
-async function shrink(file){
-  try{const bm=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{return file}
+async function shrink(file,max=1600){
+  try{const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{return file}
 }
 $('photo').addEventListener('change',async()=>{const f=$('photo').files[0];if(!f)return;photo=await shrink(f);$('photolbl').textContent='Photo added: '+f.name+' (tap to change)'});
 $('read').onclick=async()=>{
@@ -352,20 +380,75 @@ ${text||'(see the attached image)'}`;
     const arr=Array.isArray(v)?v:Array.isArray(v?.expenses)?v.expenses:[];
     found=arr.map(o=>({amt:parseAmt(o?.amount),note:String(o?.note||'').slice(0,60),cat:NAME[o?.cat]?o.cat:'other',date:/^\d{4}-\d{2}-\d{2}$/.test(o?.date)?o.date:today()})).filter(o=>o.amt);
     if(!found.length){$('prev2').innerHTML='<div class="empty">Couldn’t find any payments in that.</div>';$('saveallrow').hidden=true}
-    else{$('prev2').innerHTML=found.map((o,i)=>`<label><input type="checkbox" checked data-i="${i}"><span><span class="t" style="display:block">${esc(o.note||NAME[o.cat])}</span><span class="lbl">${esc(NAME[o.cat])} · ${esc(o.date)}</span></span><b>${esc(fmt(o.amt))}</b></label>`).join('');$('saveallrow').hidden=false}
+    else showFound()
   }catch(e){toast(e?.code==='rate_limited'?'Claude is busy — try again in a minute':e?.code==='not_granted'?'Auto-fill wasn’t allowed':'Couldn’t read that. Try again.');}
   $('read').disabled=false;$('read').textContent='Read with Claude';
 };
+function showFound(){
+  if(!found.length){$('prev2').innerHTML='<div class="empty">Couldn’t find any payments in that.</div>';$('saveallrow').hidden=true;return}
+  $('prev2').innerHTML=found.map((o,i)=>`<label><input type="checkbox"${o.dup?'':' checked'} data-i="${i}"><span><span class="t" style="display:block">${esc(o.note||NAME[o.cat])}</span><span class="lbl">${esc(NAME[o.cat])} · ${esc(o.date)}${o.dup?' · looks already added':''}</span></span><b>${esc(fmt(o.amt))}</b></label>`).join('');$('saveallrow').hidden=false}
 function clearAuto(){found=[];photo=null;$('photo').value='';$('paste').value='';$('photolbl').textContent='Add a receipt or screenshot photo';$('prev2').innerHTML='';$('saveallrow').hidden=true}
 $('clearauto').onclick=clearAuto;
 $('saveall').onclick=async()=>{
   const pick=[...$('prev2').querySelectorAll('input:checked')].map(c=>found[+c.dataset.i]).filter(Boolean);
   if(!pick.length){toast('Nothing selected');return}
   $('saveall').disabled=true;let n=0;
-  for(const o of pick){if(await write(null,{...o,by:me,at:Date.now()+n,src:'auto'}))n++;else break}
+  for(const{dup,...o}of pick){if(await write(null,{...o,by:me,at:Date.now()+n,src:'auto'}))n++;else break}
   $('saveall').disabled=false;
   if(n){toast('Saved '+n+' expense'+(n>1?'s':''));month=cycleOf(pick[0].date);clearAuto();render()}
 };
+
+/* card statement */
+const blob=id=>'/_blob/'+encodeURIComponent(id);
+function renderBill(total){
+  const b=bills[month]||{},imgs=Array.isArray(b.imgs)?b.imgs:[];
+  $('thumbs').innerHTML=imgs.map((m,i)=>`<button class="th" data-i="${i}" aria-label="Open screenshot ${i+1}"><img src="${esc(blob(m.id))}" alt=""></button>`).join('')+(assets?`<label class="th add" aria-label="Add statement screenshot">${billBusy?'…':'+'}<input type="file" id="billfile" accept="image/*" multiple></label>`:'');
+  const f=$('billfile');if(f)f.onchange=()=>addBill([...f.files]);
+  $('billacts').hidden=!imgs.length||!sample;
+  const amt=+b.total||0;
+  if(amt){const d=Math.round((amt-total)*100)/100,ok=Math.abs(d)<1;
+    $('cmp').innerHTML=`<div><span class="lbl">Statement</span><b>${esc(fmt(amt))}</b></div><div><span class="lbl">Tracked here</span><b>${esc(fmt(total))}</b></div><div class="${ok?'ok':'warn'}"><span class="lbl">${ok?'Matches':d>0?'Not tracked':'Tracked extra'}</span><b>${ok?'✓':esc(fmt(Math.abs(d)))}</b></div>`;$('cmp').hidden=false}
+  else $('cmp').hidden=true;
+  const due=/^\d{4}-\d{2}-\d{2}$/.test(b.due||'')?new Date(b.due+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+  $('billnote').textContent=billBusy?'Working on it…':imgs.length?[due&&'Payment due '+due,b.minDue&&'minimum due '+fmt(+b.minDue),!amt&&'Total not read yet'].filter(Boolean).join(' · ')||'Statement saved for this cycle.':assets?"Add screenshots of this cycle's statement. Claude reads the total and due date and compares them with what you've tracked.":db?'Only people with Contributor or Editor access can add statement screenshots.':'Statement screenshots need this page open in Claude while signed in.';
+}
+async function saveBill(c,patch){const cur=bills[c]||{};const next={...cur,...patch};bills[c]=next;await db.doc('bills/'+c).set(next)}
+async function addBill(files){
+  if(!assets||!db||!files.length)return;billBusy=true;render();const c=month;const imgs=[...(bills[c]?.imgs||[])];
+  try{for(const f of files){const bl=await shrink(f,2400);const r=await assets.upload(bl);imgs.push({id:r.id,by:me,at:Date.now()})}
+    await saveBill(c,{imgs});toast('Statement saved');billBusy=false;render();if(sample)await readBill(c)}
+  catch(e){toast(e?.code==='unsupported_type'&&e.message?e.message:'Couldn’t upload that. Try again.')}
+  billBusy=false;render();
+}
+async function billBlobs(c){const out=[];for(const m of bills[c]?.imgs||[]){try{const r=await fetch(blob(m.id));if(r.ok)out.push(await r.blob())}catch{}}return out}
+async function readBill(c){
+  if(!sample)return;let l;try{l=await sample.limits()}catch{}if(!l?.images){toast('Reading images isn’t available here');return}
+  billBusy=true;render();
+  try{const imgs=await billBlobs(c);if(!imgs.length)throw 0;const[a,b]=range(c).map(ymd);
+    const v=await sample.json(`These are screenshots of a credit card statement for the cycle ${a} to ${b}. Return ONLY JSON: {"total": total amount due / statement balance as a number, "minDue": minimum amount due as a number or null, "due": payment due date as YYYY-MM-DD or null}. Use null for anything you cannot see.`,{images:imgs,modelTier:'quick'});
+    const p={total:parseAmt(v?.total)||0,minDue:parseAmt(v?.minDue)||0,due:/^\d{4}-\d{2}-\d{2}$/.test(v?.due)?v.due:''};
+    await saveBill(c,p);if(!p.total)toast('Couldn’t find the total on that screenshot');}
+  catch(e){toast(e?.code==='rate_limited'?'Claude is busy — try again in a minute':'Couldn’t read the statement')}
+  billBusy=false;render();
+}
+$('billread').onclick=()=>readBill(month);
+$('billscan').onclick=async()=>{
+  if(!sample)return;const c=month;billBusy=true;render();
+  try{const imgs=await billBlobs(c);const[a,b]=range(c).map(ymd);
+    const v=await sample.json(`These are screenshots of a credit card statement (cycle ${a} to ${b}). List every purchase/debit transaction. Skip payments received, refunds, credits, cashback, interest reversals. Categories (use the id): ${CATS.map(([k,n])=>k+'='+n).join(', ')}. Return ONLY a JSON array like [{"amount":450,"note":"Swiggy","cat":"dine","date":"2026-12-16"}]. note = short merchant name (max 40 chars). Dates YYYY-MM-DD.`,{images:imgs,modelTier:'default'});
+    const arr=(Array.isArray(v)?v:[]).map(o=>({amt:parseAmt(o?.amount),note:String(o?.note||'').slice(0,60),cat:NAME[o?.cat]?o.cat:'other',date:/^\d{4}-\d{2}-\d{2}$/.test(o?.date)?o.date:b})).filter(o=>o.amt);
+    const have=[...items.values()];const day=d=>new Date(d+'T12:00').getTime();
+    found=arr.map(o=>({...o,dup:have.some(e=>Math.abs((+e.amt||0)-o.amt)<.5&&Math.abs(day(e.date)-day(o.date))<=3*864e5)}));
+    tab(true);showFound();$('addsec').scrollIntoView({block:'start'});
+    toast(found.length?found.filter(o=>!o.dup).length+' new, '+found.filter(o=>o.dup).length+' already tracked':'No transactions found');
+  }catch(e){toast(e?.code==='rate_limited'?'Claude is busy — try again in a minute':'Couldn’t read the statement')}
+  billBusy=false;render();
+};
+$('thumbs').addEventListener('click',e=>{const t=e.target.closest('.th[data-i]');if(!t)return;lbAt=+t.dataset.i;const m=bills[month]?.imgs?.[lbAt];if(!m)return;$('lbimg').src=blob(m.id);$('lb').hidden=false;$('lbclose').focus()});
+const lbClose=()=>{$('lb').hidden=true;$('lbimg').removeAttribute('src')};
+$('lbclose').onclick=lbClose;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden)lbClose()});
+$('lbdel').onclick=async()=>{const c=month,imgs=[...(bills[c]?.imgs||[])];const[m]=imgs.splice(lbAt,1);lbClose();if(!m)return;
+  try{await saveBill(c,imgs.length?{imgs}:{imgs,total:0,minDue:0,due:''});toast('Screenshot removed');assets?.delete(m.id).catch(()=>{})}catch{toast('Couldn’t remove it')}render()};
 
 render();
 
@@ -384,11 +467,13 @@ render();
     if(!s.metadata.fromCache){loaded=true;clearTimeout(timer);if(!$('banner').textContent.startsWith('You can view'))banner('')}
     render();
   },e=>{loaded=true;clearTimeout(timer);banner('Lost the connection to saved expenses. Reopen the page to try again.');render()});
+  db.collection('bills').onSnapshot(s=>{const o={};for(const d of s.docs){const x=d.data();if(x)o[d.id]={...x}}bills=o;render()},()=>{});
   db.doc('settings/main').onSnapshot(s=>{
     if(s.exists){const x=s.data();const was=month===cycleOf(today());settings={budget:+x.budget||0,cur:CURS.includes(x.cur)?x.cur:'INR',cycle:+x.cycle||22};if(was)month=cycleOf(today());if(document.activeElement!==$('cycle'))$('cycle').value=sday();if(document.activeElement!==$('budget'))$('budget').value=settings.budget||'';$('cur').value=settings.cur;render()}
   },()=>{});
 })();
-(async()=>{sample=await use('sample');if(!sample){$('autonote').textContent='Auto-fill isn’t available in this view — use Add by hand.';$('read').disabled=true}})();
+(async()=>{assets=await use('assets');render()})();
+(async()=>{sample=await use('sample');render();if(!sample){$('autonote').textContent='Auto-fill isn’t available in this view — use Add by hand.';$('read').disabled=true}})();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not(.live),textarea,select:not(.live)').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
