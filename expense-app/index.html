@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Our expenses</title>
-<meta name="claude:search" content="A shared household expense tracker for two people, built like a phone app. Add spending by hand with category chips, or paste a bank SMS or upload a receipt photo and let Claude fill in amount, merchant, category and date. Attach statement screenshots per cycle and compare the bill with what was tracked. Shows the credit card billing cycle's total (for example 22nd to 21st) against a budget, daily spending bars, a category breakdown and who spent what, on a deep navy screen. Similar to a budgeting or spend-tracking app.">
+<meta name="claude:search" content="A shared household expense tracker for two people, built like a phone app. Add spending by hand with category chips, or paste a bank SMS or snap a bill or receipt photo, which is kept with the expense as a backup, and let Claude fill in amount, merchant, category and date. Attach statement screenshots per cycle and compare the bill with what was tracked. Shows the credit card billing cycle's total (for example 22nd to 21st) against a budget, daily spending bars, a category breakdown and who spent what, on a deep navy screen. Similar to a budgeting or spend-tracking app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1433">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,10 +98,11 @@ textarea{min-height:110px;resize:vertical}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .editing{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:8px}
 .bill .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
-.bill .th{position:relative;width:88px;height:116px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:#0b1433;padding:0}
-.bill .th img{width:100%;height:100%;object-fit:cover;display:block}
-.bill .th.add{display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--mute);cursor:pointer;border-style:dashed}
-.bill .th.add input{display:none}
+.th{position:relative;width:88px;height:116px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:#0b1433;padding:0}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.add{display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--mute);cursor:pointer;border-style:dashed}
+.th.add input{display:none}
+.rrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}.rrow .th{width:64px;height:80px;flex:none;font-size:28px}.rrow span{font-size:14px;color:var(--mute)}.rrow .x{border:0;background:transparent;color:var(--acc);font-weight:700;min-height:44px;padding:0 6px}
 .cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .cmp div{background:#0b1433;border-radius:12px;padding:10px}
 .cmp b{display:block;font-family:"Red Hat Display";font-size:19px}
@@ -160,6 +161,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <label class="f"><span>What for</span><input type="text" id="note" placeholder="e.g. BigBasket, petrol, school fees" autocomplete="off"></label>
       <label class="f"><span>Date</span><input type="date" id="date"></label>
     </div>
+    <div class="rrow" id="rrow"><span id="rslot"></span><span id="rtxt"></span><button class="x" type="button" id="rclear" hidden>Remove</button></div>
     <div class="actions">
       <button class="btn" id="save" type="submit">Save expense</button>
       <button class="btn ghost" id="cancel" type="button" hidden>Cancel</button>
@@ -173,7 +175,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <div class="actions"><button class="btn" id="read" type="button">Read with Claude</button></div>
     <div class="prev" id="prev2"></div>
     <div class="actions" id="saveallrow" hidden><button class="btn" id="saveall" type="button">Save selected</button><button class="btn ghost" id="clearauto" type="button">Clear</button></div>
-    <p class="note" id="autonote">Claude picks out each payment (amount, shop, category, date) and skips credits, OTPs and balances. You check them before anything is saved.</p>
+    <p class="note" id="autonote">Claude picks out each payment (amount, shop, category, date) and skips credits, OTPs and balances. You check them before anything is saved. A photo is kept with the expenses as a backup.</p>
   </div>
 </section>
 
@@ -205,7 +207,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </div>
 </div>
 
-<div class="lb" id="lb" hidden role="dialog" aria-label="Statement screenshot"><div class="bar"><button class="btn ghost" id="lbdel" type="button">Remove</button><button class="btn" id="lbclose" type="button">Close</button></div><div class="sc"><img id="lbimg" alt="Statement screenshot"></div></div>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Photo"><div class="bar"><button class="btn ghost" id="lbdel" type="button">Remove</button><button class="btn" id="lbclose" type="button">Close</button></div><div class="sc"><img id="lbimg" alt="Statement screenshot"></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo" hidden>Undo</button></div>
 
 <script>
@@ -223,7 +225,8 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>ymd(new Date());
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 
-let assets=null,bills={},billBusy=false,lbAt=-1;
+let assets=null,bills={},billBusy=false,lbAt=-1,lbMode='bill';
+let rcpt={id:'',blob:null,url:''},rbusy=false;
 let db=null,usr=null,sample=null,me='',canWrite=true;
 const items=new Map();
 let settings={budget:0,cur:'INR',cycle:22};
@@ -294,7 +297,7 @@ function render(){
   for(const[id,e]of rows){
     if(e.date!==cur){cur=e.date;const d=new Date(cur+'T12:00');html+=`<div class="day"><span>${esc(cur===today()?'Today':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</span><span>${esc(fmt(dayTot[cur],true))}</span></div>`}
     const w=who(e.by);
-    html+=`<button class="item" data-id="${esc(id)}"><i style="background:${COL[e.cat]||COL.other}"></i><span><span class="t">${esc(e.note||NAME[e.cat]||'Expense')}</span><span class="s">${esc(NAME[e.cat]||'Other')}${w?' · '+esc(w):''}${e.src==='auto'?' · auto':''}</span></span><b>${esc(fmt(+e.amt||0))}</b></button>`}
+    html+=`<button class="item" data-id="${esc(id)}"><i style="background:${COL[e.cat]||COL.other}"></i><span><span class="t">${esc(e.note||NAME[e.cat]||'Expense')}</span><span class="s">${esc(NAME[e.cat]||'Other')}${w?' · '+esc(w):''}${e.src==='auto'?' · auto':''}${e.rcpt?' · bill saved':''}</span></span><b>${esc(fmt(+e.amt||0))}</b></button>`}
   $('list').innerHTML=html;
 }
 
@@ -309,7 +312,7 @@ $('t-man').onclick=()=>tab(false);$('t-auto').onclick=()=>tab(true);
 
 /* manual form */
 function parseAmt(v){const n=parseFloat(String(v).replace(/[^\d.]/g,''));return isFinite(n)&&n>0?Math.round(n*100)/100:0}
-function resetForm(){editing=null;$('amount').value='';$('note').value='';$('date').value=today();$('c-food').checked=true;$('edlbl').hidden=$('cancel').hidden=$('del').hidden=true;$('save').textContent='Save expense'}
+function resetForm(){setR({id:'',blob:null});editing=null;$('amount').value='';$('note').value='';$('date').value=today();$('c-food').checked=true;$('edlbl').hidden=$('cancel').hidden=$('del').hidden=true;$('save').textContent='Save expense'}
 async function write(id,rec){
   if(!db){toast('Can’t save here — open this page in Claude while signed in.');return false}
   try{await (id?db.collection('expenses').doc(id):db.collection('expenses').doc()).set(rec);return true}
@@ -322,14 +325,16 @@ $('man').addEventListener('submit',async ev=>{
   const old=editing?items.get(editing):null;
   const rec={amt,cat,note:$('note').value.trim().slice(0,120),date:$('date').value||today(),by:old?.by??me,at:old?.at??Date.now(),src:old?.src||'manual'};
   $('save').disabled=true;
+  if(rcpt.blob){const id=await upload(rcpt.blob);if(!id){$('save').disabled=false;return}rec.rcpt=id}else if(rcpt.id)rec.rcpt=rcpt.id;
   const ok=await write(editing,rec);
+  if(ok&&old?.rcpt&&old.rcpt!==rec.rcpt)assets?.delete(old.rcpt).catch(()=>{});
   $('save').disabled=false;
   if(ok){toast(editing?'Updated':'Saved '+fmt(amt));month=cycleOf(rec.date);resetForm();render()}
 });
 $('cancel').onclick=resetForm;
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('.item');if(!b)return;const id=b.dataset.id,x=items.get(id);if(!x)return;
-  tab(false);editing=id;$('amount').value=x.amt;$('note').value=x.note||'';$('date').value=x.date||today();
+  tab(false);editing=id;setR({id:x.rcpt||'',blob:null});$('amount').value=x.amt;$('note').value=x.note||'';$('date').value=x.date||today();
   const r=$('c-'+x.cat)||$('c-other');r.checked=true;
   $('edlbl').hidden=$('cancel').hidden=$('del').hidden=false;$('save').textContent='Save changes';
   $('addsec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
@@ -356,11 +361,39 @@ $('cycle').addEventListener('change',()=>{const v=Math.round(+$('cycle').value);
 $('cur').addEventListener('change',()=>{settings.cur=$('cur').value;render();saveSettings()});
 
 /* auto-fill */
+/* bill / receipt photo on an expense */
+async function upload(bl){
+  if(!assets){toast('Saving photos needs Contributor or Editor access');return''}
+  try{const r=await assets.upload(bl);return r.id}catch(e){toast(e?.code==='unsupported_type'&&e.message?e.message:'Couldn’t upload the photo. Try again.');return''}
+}
+function setR(r){if(rcpt.url)URL.revokeObjectURL(rcpt.url);rcpt={id:r.id||'',blob:r.blob||null,url:r.blob?URL.createObjectURL(r.blob):''};drawR()}
+function drawR(){
+  const src=rcpt.url||(rcpt.id?blob(rcpt.id):'');
+  $('rslot').innerHTML=src?`<button class="th" type="button" id="rview" aria-label="View bill photo"><img src="${esc(src)}" alt=""></button>`:`<label class="th add" aria-label="Attach a bill or receipt photo">${rbusy?'…':'+'}<input type="file" id="rfile" accept="image/*"></label>`;
+  $('rclear').hidden=!src;
+  $('rtxt').textContent=rbusy?'Reading the bill…':src?(rcpt.blob?'Bill photo will be saved with this expense':'Bill photo saved'):sample?'Snap or pick a bill — Claude fills in the amount, and the photo is kept as a backup':'Attach a bill or receipt photo as a backup';
+  const f=$('rfile');if(f)f.onchange=()=>pickR(f.files[0]);
+  const v=$('rview');if(v)v.onclick=()=>{lbMode='rcpt';$('lbimg').src=src;$('lbdel').hidden=true;$('lb').hidden=false;$('lbclose').focus()};
+}
+$('rclear').onclick=()=>setR({id:'',blob:null});
+async function pickR(f){
+  if(!f)return;const bl=await shrink(f,2000);setR({blob:bl});
+  if(!sample||parseAmt($('amount').value))return;
+  let l;try{l=await sample.limits()}catch{}if(!l?.images)return;
+  rbusy=true;drawR();
+  try{const v=await sample.json(`This is a photo or screenshot of a bill, receipt or payment confirmation. Today is ${today()}. Categories (use the id): ${CATS.map(([k,n])=>k+'='+n).join(', ')}. Return ONLY JSON: {"amount": total amount paid as a number, "note": short merchant or purpose (max 40 chars), "cat": category id, "date": "YYYY-MM-DD" or null}.`,{images:[bl],modelTier:'quick'});
+    const a=parseAmt(v?.amount);
+    if(a&&!parseAmt($('amount').value)){$('amount').value=a;if(!$('note').value&&v?.note)$('note').value=String(v.note).slice(0,60);if(NAME[v?.cat])$('c-'+v.cat).checked=true;if(/^\d{4}-\d{2}-\d{2}$/.test(v?.date||''))$('date').value=v.date;toast('Filled in from the bill — check it and save')}
+    else toast('Couldn’t read the amount — type it in, the photo stays attached');
+  }catch(e){toast(e?.code==='rate_limited'?'Claude is busy — type the amount in':'Couldn’t read it — type the amount in')}
+  rbusy=false;drawR();
+}
+
 let photo=null,found=[];
 async function shrink(file,max=1600){
   try{const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{return file}
 }
-$('photo').addEventListener('change',async()=>{const f=$('photo').files[0];if(!f)return;photo=await shrink(f);$('photolbl').textContent='Photo added: '+f.name+' (tap to change)'});
+$('photo').addEventListener('change',async()=>{const f=$('photo').files[0];if(!f)return;photo=await shrink(f,2000);$('photolbl').textContent='Photo added: '+f.name+' (tap to change)';if(sample)$('read').click()});
 $('read').onclick=async()=>{
   if(!sample){toast('Auto-fill needs this page open in Claude');return}
   const text=$('paste').value.trim();if(!text&&!photo){toast('Paste some text or add a photo first');return}
@@ -392,8 +425,9 @@ $('clearauto').onclick=clearAuto;
 $('saveall').onclick=async()=>{
   const pick=[...$('prev2').querySelectorAll('input:checked')].map(c=>found[+c.dataset.i]).filter(Boolean);
   if(!pick.length){toast('Nothing selected');return}
-  $('saveall').disabled=true;let n=0;
-  for(const{dup,...o}of pick){if(await write(null,{...o,by:me,at:Date.now()+n,src:'auto'}))n++;else break}
+  $('saveall').disabled=true;let n=0,rid='';
+  if(photo){rid=await upload(photo);if(!rid){$('saveall').disabled=false;return}}
+  for(const{dup,...o}of pick){if(await write(null,{...o,by:me,at:Date.now()+n,src:'auto',...(rid?{rcpt:rid}:{})}))n++;else break}
   $('saveall').disabled=false;
   if(n){toast('Saved '+n+' expense'+(n>1?'s':''));month=cycleOf(pick[0].date);clearAuto();render()}
 };
@@ -444,12 +478,13 @@ $('billscan').onclick=async()=>{
   }catch(e){toast(e?.code==='rate_limited'?'Claude is busy — try again in a minute':'Couldn’t read the statement')}
   billBusy=false;render();
 };
-$('thumbs').addEventListener('click',e=>{const t=e.target.closest('.th[data-i]');if(!t)return;lbAt=+t.dataset.i;const m=bills[month]?.imgs?.[lbAt];if(!m)return;$('lbimg').src=blob(m.id);$('lb').hidden=false;$('lbclose').focus()});
-const lbClose=()=>{$('lb').hidden=true;$('lbimg').removeAttribute('src')};
+$('thumbs').addEventListener('click',e=>{const t=e.target.closest('.th[data-i]');if(!t)return;lbAt=+t.dataset.i;const m=bills[month]?.imgs?.[lbAt];if(!m)return;lbMode='bill';$('lbdel').hidden=false;$('lbimg').src=blob(m.id);$('lb').hidden=false;$('lbclose').focus()});
+const lbClose=()=>{$('lb').hidden=true;$('lbimg').removeAttribute('src');if(lbMode==='rcpt')$('rview')?.focus()};
 $('lbclose').onclick=lbClose;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden)lbClose()});
 $('lbdel').onclick=async()=>{const c=month,imgs=[...(bills[c]?.imgs||[])];const[m]=imgs.splice(lbAt,1);lbClose();if(!m)return;
   try{await saveBill(c,imgs.length?{imgs}:{imgs,total:0,minDue:0,due:''});toast('Screenshot removed');assets?.delete(m.id).catch(()=>{})}catch{toast('Couldn’t remove it')}render()};
 
+drawR();
 render();
 
 /* connect */
@@ -472,8 +507,8 @@ render();
     if(s.exists){const x=s.data();const was=month===cycleOf(today());settings={budget:+x.budget||0,cur:CURS.includes(x.cur)?x.cur:'INR',cycle:+x.cycle||22};if(was)month=cycleOf(today());if(document.activeElement!==$('cycle'))$('cycle').value=sday();if(document.activeElement!==$('budget'))$('budget').value=settings.budget||'';$('cur').value=settings.cur;render()}
   },()=>{});
 })();
-(async()=>{assets=await use('assets');render()})();
-(async()=>{sample=await use('sample');render();if(!sample){$('autonote').textContent='Auto-fill isn’t available in this view — use Add by hand.';$('read').disabled=true}})();
+(async()=>{assets=await use('assets');render();drawR()})();
+(async()=>{sample=await use('sample');render();drawR();if(!sample){$('autonote').textContent='Auto-fill isn’t available in this view — use Add by hand.';$('read').disabled=true}})();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not(.live),textarea,select:not(.live)').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
