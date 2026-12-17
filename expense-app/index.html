@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Our expenses</title>
-<meta name="claude:search" content="A shared household expense tracker for two people, built like a phone app. Add spending by hand with category chips, or paste a bank SMS or upload a receipt photo and let Claude fill in amount, merchant, category and date. Shows the month's total against a budget, daily spending bars, a category breakdown and who spent what, on a deep navy screen. Similar to a budgeting or spend-tracking app.">
+<meta name="claude:search" content="A shared household expense tracker for two people, built like a phone app. Add spending by hand with category chips, or paste a bank SMS or upload a receipt photo and let Claude fill in amount, merchant, category and date. Shows the credit card billing cycle's total (for example 22nd to 21st) against a budget, daily spending bars, a category breakdown and who spent what, on a deep navy screen. Similar to a budgeting or spend-tracking app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1433">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .month{display:flex;align-items:center;gap:4px;background:var(--panel);border-radius:999px;padding:4px}
 .month button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;font-size:22px}
 .month button:hover{background:var(--panel2)}
-.month span{min-width:110px;text-align:center;font-weight:700}
+.month span{min-width:150px;text-align:center;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 @media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.col2{grid-column:2;grid-row:1/span 4}}
 section{background:var(--panel);border-radius:20px;padding:18px}
@@ -104,18 +104,18 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <div class="wrap">
 <header>
   <h1>Our expenses</h1>
-  <div class="month"><button id="prev" aria-label="Previous month">‹</button><span id="mlabel">—</span><button id="next" aria-label="Next month">›</button></div>
+  <div class="month"><button id="prev" aria-label="Previous billing cycle">‹</button><span id="mlabel">—</span><button id="next" aria-label="Next billing cycle">›</button></div>
 </header>
 <div class="banner" id="banner" hidden></div>
 
 <div class="grid">
 <section class="hero" aria-label="Month summary">
-  <div class="lbl" id="hlabel">Spent this month</div>
+  <div class="lbl" id="hlabel">Spent this cycle</div>
   <div class="big" id="total">—</div>
   <div class="meter" id="meter"><i style="width:0"></i></div>
   <div class="facts" id="facts"></div>
   <div class="days" id="days" aria-hidden="true"></div>
-  <div class="daylbl"><span>1</span><span id="dmid"></span><span id="dlast"></span></div>
+  <div class="daylbl"><span id="dfirst"></span><span id="dmid"></span><span id="dlast"></span></div>
   <div class="who" id="who"></div>
 </section>
 
@@ -156,7 +156,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <h2>Expenses</h2>
   <div class="tools">
     <input type="search" id="q" placeholder="Search notes or categories" aria-label="Search expenses">
-    <button class="btn ghost" id="copy" title="Copy this month as CSV">Copy CSV</button>
+    <button class="btn ghost" id="copy" title="Copy this billing cycle as CSV">Copy CSV</button>
   </div>
   <div id="list"><div class="empty">Loading…</div></div>
 </section>
@@ -168,12 +168,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <section aria-label="Settings">
   <details>
-    <summary>Budget and currency</summary>
+    <summary>Billing cycle, budget and currency</summary>
     <div class="row" style="margin-top:10px">
-      <label class="f"><span>Monthly budget (shared)</span><input type="number" class="live" id="budget" inputmode="decimal" min="0" placeholder="e.g. 60000"></label>
+      <label class="f"><span>Statement cycle starts on day</span><input type="number" class="live" id="cycle" inputmode="numeric" min="1" max="28" value="22"></label>
+      <label class="f"><span>Budget per cycle (shared)</span><input type="number" class="live" id="budget" inputmode="decimal" min="0" placeholder="e.g. 60000"></label>
       <label class="f"><span>Currency</span><select class="live" id="cur"></select></label>
     </div>
-    <p class="note">Both of you see the same expenses, budget and currency. Tap any expense in the list to edit or delete it.</p>
+    <p class="note">Each cycle runs from this day to the day before it next month (22 → 21 matches a statement generated on the 21st). Use 1 for calendar months. Both of you see the same expenses, budget, cycle and currency. Tap any expense in the list to edit or delete it.</p>
   </details>
 </section>
 </div>
@@ -198,8 +199,13 @@ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.res
 
 let db=null,usr=null,sample=null,me='',canWrite=true;
 const items=new Map();
-let settings={budget:0,cur:'INR'};
-let month=today().slice(0,7),editing=null,names={},loaded=false,lastDel=null;
+let settings={budget:0,cur:'INR',cycle:22};
+const sday=()=>Math.min(28,Math.max(1,Math.round(+settings.cycle||1)));
+/* a cycle is named by the month its statement is generated in: 22 Nov – 21 Dec is "2026-12" */
+function cycleOf(ds){const[y,m,d]=String(ds).split('-').map(Number);const n=sday()>1&&d>=sday()?new Date(y,m,1):new Date(y,m-1,1);return`${n.getFullYear()}-${pad(n.getMonth()+1)}`}
+function range(c){const[y,m]=c.split('-').map(Number),sd=sday();const a=sd===1?new Date(y,m-1,1):new Date(y,m-2,sd),b=sd===1?new Date(y,m,0):new Date(y,m-1,sd-1);return[a,b]}
+const short=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+let month=cycleOf(today()),editing=null,names={},loaded=false,lastDel=null;
 
 const fmt=(n,short)=>{try{return new Intl.NumberFormat(settings.cur==='INR'?'en-IN':undefined,{style:'currency',currency:settings.cur,maximumFractionDigits:short||Math.round(n)===n?0:2}).format(n)}catch{return n.toFixed(2)}};
 const sym=()=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:settings.cur}).formatToParts(0).find(p=>p.type==='currency').value}catch{return settings.cur}};
@@ -212,26 +218,26 @@ $('date').value=today();
 function toast(msg,undo){$('tmsg').textContent=msg;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,undo?6000:3000)}
 function banner(msg){$('banner').hidden=!msg;$('banner').textContent=msg||''}
 
-function monthItems(){return[...items.entries()].filter(([,e])=>String(e.date||'').startsWith(month))}
+function monthItems(){const[a,b]=range(month).map(ymd);return[...items.entries()].filter(([,e])=>{const d=String(e.date||'');return d>=a&&d<=b})}
 function who(id){if(!id)return'';if(id===me)return'You';return names[id]||'Partner'}
 
 async function loadNames(ids){if(!usr?.profiles)return;const need=ids.filter(i=>i&&i!==me&&!names[i]);if(!need.length)return;try{const ps=await usr.profiles(need);let ch=false;for(const i of need){const n=ps?.[i]?.name;if(n){names[i]=n.split(' ')[0];ch=true}}if(ch)render()}catch{}}
 
 function render(){
-  const [y,m]=month.split('-').map(Number);
-  $('mlabel').textContent=new Date(y,m-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'});
+  const[cs,ce]=range(month),DAY=864e5;
+  $('mlabel').textContent=short(cs)+' – '+short(ce)+(ce.getFullYear()!==new Date().getFullYear()?' '+ce.getFullYear():'');
   $('cursym').textContent=sym();
   const mi=monthItems();
   const total=mi.reduce((s,[,e])=>s+(+e.amt||0),0);
-  const isNow=month===today().slice(0,7);
-  $('hlabel').textContent=isNow?'Spent this month':'Spent in '+$('mlabel').textContent;
+  const isNow=month===cycleOf(today());
+  $('hlabel').textContent=isNow?'Spent this cycle · statement on '+short(ce):'Spent '+$('mlabel').textContent;
   $('total').textContent=loaded||mi.length?fmt(total,true):'—';
-  const dim=new Date(y,m,0).getDate();
+  const dim=Math.round((ce-cs)/DAY)+1;
   const b=+settings.budget||0;
   const met=$('meter');met.classList.toggle('over',b>0&&total>b);
   met.firstElementChild.style.width=(b?Math.min(100,total/b*100):0)+'%';
   met.hidden=!b;
-  const dayNo=isNow?new Date().getDate():dim;
+  const t0=new Date();t0.setHours(0,0,0,0);const dayNo=isNow?Math.round((t0-cs)/DAY)+1:dim;
   const facts=[];
   if(b){facts.push([total>b?'Over budget by':'Left of '+fmt(b,true),fmt(Math.abs(b-total),true)]);
     if(isNow&&total<=b)facts.push(['Per day for '+(dim-dayNo+1)+' days',fmt((b-total)/(dim-dayNo+1),true)])}
@@ -240,10 +246,10 @@ function render(){
   $('facts').innerHTML=facts.map(([l,v])=>`<div><span class="lbl">${esc(l)}</span><b>${esc(v)}</b></div>`).join('')+(b?'':`<div><span class="lbl">No budget yet</span><b><a href="#" id="setb" style="color:var(--acc)">Set one</a></b></div>`);
   const sb=$('setb');if(sb)sb.onclick=e=>{e.preventDefault();const d=document.querySelector('details');d.open=true;$('budget').focus()};
   /* daily bars */
-  const per=Array(dim).fill(0);for(const[,e]of mi){const d=+String(e.date).slice(8,10);if(d>=1&&d<=dim)per[d-1]+=+e.amt||0}
+  const per=Array(dim).fill(0);for(const[,e]of mi){const d=Math.round((new Date(e.date+'T00:00')-cs)/DAY);if(d>=0&&d<dim)per[d]+=+e.amt||0}
   const mx=Math.max(...per,1),avg=total/Math.max(1,dayNo);
-  $('days').innerHTML=per.map((v,i)=>`<div style="height:${v/mx*100}%" class="${v>avg*1.8&&v>0?'hi':''}${isNow&&i+1===dayNo?' today':''}" title="${i+1}: ${esc(fmt(v,true))}"></div>`).join('');
-  $('dmid').textContent=Math.ceil(dim/2);$('dlast').textContent=dim;
+  $('days').innerHTML=per.map((v,i)=>`<div style="height:${v/mx*100}%" class="${v>avg*1.8&&v>0?'hi':''}${isNow&&i+1===dayNo?' today':''}" title="${esc(short(new Date(cs.getTime()+i*DAY+432e5)))}: ${esc(fmt(v,true))}"></div>`).join('');
+  $('dfirst').textContent=short(cs);$('dmid').textContent=short(new Date(cs.getTime()+Math.floor(dim/2)*DAY+432e5));$('dlast').textContent=short(ce);
   /* by person */
   const byp={};for(const[,e]of mi){const k=e.by||'';byp[k]=(byp[k]||0)+(+e.amt||0)}
   const pk=Object.keys(byp);loadNames(pk);
@@ -251,11 +257,11 @@ function render(){
   /* categories */
   const byc={};for(const[,e]of mi){byc[e.cat]=(byc[e.cat]||0)+(+e.amt||0)}
   const ck=Object.keys(byc).sort((a,b)=>byc[b]-byc[a]),cmax=Math.max(...Object.values(byc),1);
-  $('cats').innerHTML=ck.length?ck.map(k=>`<div class="c"><span>${esc(NAME[k]||'Other')} <span class="lbl">${Math.round(byc[k]/total*100)}%</span></span><b>${esc(fmt(byc[k],true))}</b><div class="bar"><i style="width:${byc[k]/cmax*100}%;background:${COL[k]||COL.other}"></i></div></div>`).join(''):'<div class="empty">Nothing spent yet this month.</div>';
+  $('cats').innerHTML=ck.length?ck.map(k=>`<div class="c"><span>${esc(NAME[k]||'Other')} <span class="lbl">${Math.round(byc[k]/total*100)}%</span></span><b>${esc(fmt(byc[k],true))}</b><div class="bar"><i style="width:${byc[k]/cmax*100}%;background:${COL[k]||COL.other}"></i></div></div>`).join(''):'<div class="empty">Nothing spent yet this cycle.</div>';
   /* list */
   const q=$('q').value.trim().toLowerCase();
   const rows=mi.filter(([,e])=>!q||(String(e.note||'')+' '+(NAME[e.cat]||'')+' '+who(e.by)).toLowerCase().includes(q)).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date))||(b[1].at||0)-(a[1].at||0));
-  if(!rows.length){$('list').innerHTML=`<div class="empty">${!loaded&&db?'Loading…':q?'No matches.':'No expenses in this month yet. Add your first one.'}</div>`;return}
+  if(!rows.length){$('list').innerHTML=`<div class="empty">${!loaded&&db?'Loading…':q?'No matches.':'No expenses in this cycle yet. Add your first one.'}</div>`;return}
   let html='',cur='';const dayTot={};for(const[,e]of rows)dayTot[e.date]=(dayTot[e.date]||0)+(+e.amt||0);
   for(const[id,e]of rows){
     if(e.date!==cur){cur=e.date;const d=new Date(cur+'T12:00');html+=`<div class="day"><span>${esc(cur===today()?'Today':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</span><span>${esc(fmt(dayTot[cur],true))}</span></div>`}
@@ -290,7 +296,7 @@ $('man').addEventListener('submit',async ev=>{
   $('save').disabled=true;
   const ok=await write(editing,rec);
   $('save').disabled=false;
-  if(ok){toast(editing?'Updated':'Saved '+fmt(amt));month=rec.date.slice(0,7);resetForm();render()}
+  if(ok){toast(editing?'Updated':'Saved '+fmt(amt));month=cycleOf(rec.date);resetForm();render()}
 });
 $('cancel').onclick=resetForm;
 $('list').addEventListener('click',e=>{
@@ -318,6 +324,7 @@ $('copy').onclick=async()=>{
 /* settings */
 async function saveSettings(){if(!db)return;try{await db.doc('settings/main').set({...settings});toast('Saved for both of you')}catch{toast('Couldn’t save settings')}}
 $('budget').addEventListener('change',()=>{settings.budget=parseAmt($('budget').value);render();saveSettings()});
+$('cycle').addEventListener('change',()=>{const v=Math.round(+$('cycle').value);if(!(v>=1&&v<=28)){$('cycle').value=sday();toast('Pick a day from 1 to 28');return}const now=month===cycleOf(today());settings.cycle=v;if(now)month=cycleOf(today());render();saveSettings()});
 $('cur').addEventListener('change',()=>{settings.cur=$('cur').value;render();saveSettings()});
 
 /* auto-fill */
@@ -357,7 +364,7 @@ $('saveall').onclick=async()=>{
   $('saveall').disabled=true;let n=0;
   for(const o of pick){if(await write(null,{...o,by:me,at:Date.now()+n,src:'auto'}))n++;else break}
   $('saveall').disabled=false;
-  if(n){toast('Saved '+n+' expense'+(n>1?'s':''));month=pick[0].date.slice(0,7);clearAuto();render()}
+  if(n){toast('Saved '+n+' expense'+(n>1?'s':''));month=cycleOf(pick[0].date);clearAuto();render()}
 };
 
 render();
@@ -378,7 +385,7 @@ render();
     render();
   },e=>{loaded=true;clearTimeout(timer);banner('Lost the connection to saved expenses. Reopen the page to try again.');render()});
   db.doc('settings/main').onSnapshot(s=>{
-    if(s.exists){const x=s.data();settings={budget:+x.budget||0,cur:CURS.includes(x.cur)?x.cur:'INR'};if(document.activeElement!==$('budget'))$('budget').value=settings.budget||'';$('cur').value=settings.cur;render()}
+    if(s.exists){const x=s.data();const was=month===cycleOf(today());settings={budget:+x.budget||0,cur:CURS.includes(x.cur)?x.cur:'INR',cycle:+x.cycle||22};if(was)month=cycleOf(today());if(document.activeElement!==$('cycle'))$('cycle').value=sday();if(document.activeElement!==$('budget'))$('budget').value=settings.budget||'';$('cur').value=settings.cur;render()}
   },()=>{});
 })();
 (async()=>{sample=await use('sample');if(!sample){$('autonote').textContent='Auto-fill isn’t available in this view — use Add by hand.';$('read').disabled=true}})();
