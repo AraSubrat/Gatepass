@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Phonics letter box</title>
+<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags or taps letters into the boxes, and hears the blended sound after every letter. A second mode is a free letter sandbox that reads any sequence of letters aloud. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffd04a;--tray:#ee8a2a;--ink:#33184a;--con:#d4263a;--vow:#1a56cf;--leaf:#1c8a4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.5 Andika,"Sassoon Primary","Comic Sans MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+header{display:flex;align-items:center;gap:10px;padding:10px 16px}
+h1{font-size:20px;line-height:1.1;margin:0;flex:1}
+nav{display:flex;background:#fff;border-radius:99px;padding:4px}
+nav button{min-height:44px;padding:0 18px;border-radius:99px;font-weight:700}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+header .side{flex:1;display:flex;justify-content:flex-end}
+.round{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.round svg{width:26px;height:26px}
+
+main{display:grid;padding:4px 16px 14px;gap:16px}
+#cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(12px,3vw,40px);align-items:center;height:100%;max-width:1240px;width:100%;margin:auto}
+#photo{position:relative;height:100%;width:100%;padding:0;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 8px 0 #d99b12}
+#photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#photo .round{position:absolute;right:14px;bottom:14px;width:60px;height:60px;box-shadow:0 3px 0 #0003}
+#photo .round svg{width:32px;height:32px}
+#photo.hint{animation:wig .6s}
+.work{display:grid;gap:clamp(12px,3vh,28px);justify-items:center}
+#slots,#line{display:flex;justify-content:center;gap:clamp(6px,1.2vw,14px);width:100%}
+.slot{--s:min(12.5vw,25vh,150px);width:var(--s);height:calc(var(--s)*1.15);border-radius:22px;background:#e3a81c;box-shadow:inset 0 6px 0 #c48a08;display:grid;place-items:center;position:relative}
+.slot.over{background:#fff3c4}
+.slot.next{box-shadow:inset 0 6px 0 #c48a08,0 0 0 5px #fff}
+.tile{touch-action:none;display:grid;place-items:center;background:#fff;border-radius:18px;box-shadow:0 6px 0 #b9b2c4;color:var(--con);font-weight:700;line-height:1;padding:0}
+.tile.v{color:var(--vow)}
+.tile b{pointer-events:none;transform:translateY(-4%)}
+.slot .tile,#line .tile{width:100%;height:100%;font-size:calc(var(--s)*.82);border-radius:22px}
+.tile.sel{box-shadow:0 6px 0 #b9b2c4,0 0 0 6px var(--ink)}
+.tile.say{animation:hop .32s}
+.tile.drag{position:fixed;z-index:9;pointer-events:none;margin:0;transform:translate(-50%,-62%) scale(1.12) rotate(-3deg);box-shadow:0 18px 18px #0003}
+.tile.ghost{opacity:.25}
+.won .slot .tile{background:var(--leaf);color:#fff;box-shadow:0 6px 0 #0d5a2d}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.act{min-height:56px;padding:0 20px 0 14px;border-radius:99px;background:#fff;display:flex;align-items:center;gap:9px;font-weight:700;box-shadow:0 4px 0 #d99b12}
+.act svg{width:30px;height:30px}
+.act:active,.tray .tile:active{transform:translateY(3px)}
+.act.go{background:var(--ink);color:#fff;box-shadow:0 4px 0 #150524}
+.won .act.go{animation:pulse 1.1s infinite}
+
+#sand{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(10px,2.5vh,22px);height:100%;width:100%;max-width:1240px;margin:auto}
+#board{position:relative;background:#fff5d3;border-radius:28px;box-shadow:inset 0 6px 0 #e9c766;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;padding:16px;gap:10px;overflow:hidden}
+#board.pic{--k:.62}
+#board:not(.pic){grid-template-rows:minmax(0,1fr)}
+#line{--s:min(150px,calc(24vh*var(--k,1)),calc((100vw - 80px)/var(--n,4) - 12px));align-items:center}
+#line .tile{flex:none;width:var(--s);height:calc(var(--s)*1.15)}
+#pop{height:0;min-height:100%;aspect-ratio:4/3;max-width:100%;pointer-events:none;object-fit:cover;border-radius:18px;border:6px solid #fff;box-shadow:0 5px 0 #e0bb55}
+#empty{margin:0;font-size:clamp(20px,3vw,30px);text-align:center;line-height:1.3}
+#board.real #line .tile{box-shadow:0 6px 0 #0d5a2d;background:var(--leaf);color:#fff}
+
+footer{background:var(--tray);padding:14px 16px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.tray{display:grid;gap:10px;max-width:1240px;width:100%;margin:auto;justify-content:center;grid-template-columns:repeat(var(--c,7),minmax(0,88px))}
+.tray .tile{width:100%;height:clamp(50px,11.5vh,88px);font-size:clamp(34px,8.4vh,60px);box-shadow:0 5px 0 #a3520a}
+.tray.all{--c:13}
+.tray.all .tile{height:clamp(46px,9.5vh,76px);font-size:clamp(30px,6.6vh,50px)}
+#more{min-height:48px;padding:0 16px;border-radius:99px;background:#fff;font-weight:700}
+#load{position:fixed;left:0;bottom:0;height:6px;background:var(--ink);width:0;transition:width .3s}
+
+dialog{border:0;border-radius:28px;padding:0;width:min(880px,calc(100vw - 32px));max-height:calc(100% - 32px);background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:#33184acc}
+dialog>div{padding:20px 24px 24px}
+dialog h2{margin:0;font-size:28px;line-height:1.1;flex:1}
+dialog h3{margin:18px 0 2px;font-size:18px}
+dialog p,dialog li{margin:4px 0;max-width:66ch}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top .round{background:var(--sun)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+#grid button{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;padding:0;background:#eee}
+#grid img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#grid .star{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center}
+#grid .star svg{width:22px;height:22px}
+#credits{font-size:14px;padding-left:20px}
+#reset{min-height:44px;padding:0 18px;border-radius:99px;background:var(--sun);font-weight:700;margin-top:8px}
+.bit{position:fixed;z-index:8;pointer-events:none;width:16px;height:16px;border-radius:4px;animation:fly 1.1s ease-out forwards}
+@keyframes wig{20%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}80%{transform:rotate(-1.5deg)}}
+@keyframes hop{40%{transform:translateY(-14%) scale(1.06)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-aspect-ratio:1/1){
+ #cards{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
+ #photo{justify-self:center;width:min(100%,56vh)}#photo img{object-position:50% 30%}
+ .slot{--s:min(24vw,16vh,150px)}
+ .tray.all{--c:7}.tray.all .tile{height:clamp(44px,6.6vh,84px)}
+ footer{grid-template-columns:minmax(0,1fr);justify-items:center}
+}
+@media(max-width:620px){h1{display:none}header .side{flex:none}header{justify-content:space-between;padding-inline:10px}nav button{padding:0 13px}.act{padding:0 14px 0 10px;min-height:48px}.act svg{width:24px;height:24px}.tray{gap:7px}.tray .tile,.tray.all .tile{font-size:min(8vw,34px);border-radius:12px}}
+@media(max-width:360px){.act span{display:none}.act{padding:0 14px}}
+</style></head><body>
+
+<header>
+ <h1>Letter box</h1>
+ <nav><button id="tCards" aria-pressed="true">Picture words</button><button id="tSand" aria-pressed="false">Letter play</button></nav>
+ <div class="side"><button class="round" id="help" aria-label="For grown-ups"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 18v.1"/></svg></button></div>
+</header>
+
+<main>
+ <section id="cards">
+  <button id="photo" aria-label="Hear the word"><img alt=""><span class="round"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></span></button>
+  <div class="work">
+   <div id="slots"></div>
+   <div class="acts">
+    <button class="act" data-do="slow"><svg viewBox="0 0 24 24"><path d="M3 18h15c2 0 3-1.500 3-4V9M21 9l1-3M21 9l-2.500-2.500"/><circle cx="10" cy="12" r="6"/><path d="M10 12a2 2 0 1 0 2 2"/></svg><span>Slowly</span></button>
+    <button class="act" data-do="clear"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.400M5 4v4h4"/></svg><span>Again</span></button>
+    <button class="act go" id="next"><span>Next</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+   </div>
+   <button class="act" id="pics"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.500" height="7.500" rx="1.500"/><rect x="13.500" y="3" width="7.500" height="7.500" rx="1.500"/><rect x="3" y="13.500" width="7.500" height="7.500" rx="1.500"/><rect x="13.500" y="13.500" width="7.500" height="7.500" rx="1.500"/></svg><span id="count">All pictures</span></button>
+  </div>
+ </section>
+ <section id="sand" hidden>
+  <div id="board"><img id="pop" alt="" hidden><p id="empty">Tap any letters, in any order,<br>and hear what they say.</p><div id="line"></div></div>
+  <div class="acts">
+   <button class="act go" data-do="say"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Say it</span></button>
+   <button class="act" data-do="slow"><svg viewBox="0 0 24 24"><path d="M3 18h15c2 0 3-1.500 3-4V9M21 9l1-3M21 9l-2.500-2.500"/><circle cx="10" cy="12" r="6"/><path d="M10 12a2 2 0 1 0 2 2"/></svg><span>Slowly</span></button>
+   <button class="act" data-do="back"><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg><span>Rub out</span></button>
+   <button class="act" data-do="clear"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.400M5 4v4h4"/></svg><span>Start again</span></button>
+  </div>
+ </section>
+</main>
+
+<footer><div class="tray" id="tray"></div><button id="more">All letters</button></footer>
+<div id="load" role="progressbar" aria-label="Loading sounds"></div>
+
+<dialog id="dPics"><div><div class="top"><h2>Pick a picture</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
+<dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <h3>Picture words</h3><p>Tap the photo to hear the word. Tap or drag a letter into a box and the letters so far are read together: c, then ca, then cat. To swap a letter, drag a new one on top, or tap the letter and then tap its replacement. Drag a letter out of its box to remove it.</p>
+ <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
+ <h3>Letter play</h3><p>Up to eight letters in any order. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
+ <h3>No sound?</h3><p>Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
+ <h3>Start over</h3><p>Finished pictures get a tick on this iPad.</p><button id="reset">Clear the ticks</button>
+ <h3>Photo credits</h3><p>Photos from Flickr, by way of Open Images, cropped to fit. All are under the <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> licence. The voice is Kokoro, an open computer voice.</p><ul id="credits"></ul>
+</div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), V='aeiou', AZ=[...'abcdefghijklmnopqrstuvwxyz'];
+const WORDS='cat hat dog pig sun bus hen bed map bag cup box fox van fan jam pen jet net pot tap tin bin zip hut bug mug jug tub ant egg ox'.split(' ');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let store={}; try{store=JSON.parse(localStorage.phonics||'{}')}catch{}
+const save=()=>{try{localStorage.phonics=JSON.stringify(store)}catch{}};
+store.done??={};
+
+/* ---------- sound ---------- */
+let ctx, idx, live=[], turn=0; const packs={}, clips={};
+const ready=fetch('snd/index.json').then(r=>r.json()).then(j=>idx=j);
+const pack=async p=>{await ready;return packs[p]??=fetch(`snd/${p}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[p];throw e})};
+function wake(){
+  if(!ctx){ try{navigator.audioSession.type='playback'}catch{} ctx=new (window.AudioContext||webkitAudioContext)() }
+  if(ctx.state!='running') ctx.resume().catch(()=>{});
+}
+for(const e of ['pointerup','touchend','click','keydown']) addEventListener(e,wake,true);
+async function clip(k){
+  await ready; const m=idx.clips[k]; if(!m) return null;
+  if(clips[k]) return clips[k];
+  const raw=(await pack(m[0])).slice(m[1],m[1]+m[2]), b=await ctx.decodeAudioData(raw), d=b.getChannelData(0);
+  let s=0,e=d.length-1; while(s<e&&Math.abs(d[s])<.004)s++; while(e>s&&Math.abs(d[e])<.002)e--;   // mp3 padding
+  return clips[k]={b,at:Math.max(0,s/b.sampleRate-.006),len:(e-s)/b.sampleRate+.012};
+}
+function hush(){turn++;for(const n of live)try{n.stop()}catch{}live=[]}
+/* play keys back to back; {gap} seconds between; cb(i) as each starts. Resolves true if not interrupted */
+async function play(keys,{gap=-.02,cb}={}){
+  hush(); const me=turn; if(!ctx) return false;
+  let cs; try{cs=await Promise.all(keys.map(clip))}catch{return false}
+  if(me!=turn) return false;
+  let t=ctx.currentTime+.02;
+  for(const [i,c] of cs.entries()){ if(!c) continue;
+    const n=ctx.createBufferSource(); n.buffer=c.b; n.connect(ctx.destination); n.start(t,c.at,c.len); live.push(n);
+    if(cb) setTimeout(()=>me==turn&&cb(i),(t-ctx.currentTime)*1000);
+    t+=c.len+gap;
+  }
+  await wait((t-ctx.currentTime)*1000); return me==turn;
+}
+
+/* ---------- letters to sounds ---------- */
+const PAIR={ch:'ch',sh:'sh',th:'th',ng:'ng',qu:'qu',ck:'k',wh:'w',ph:'f',cc:'k'};
+const VPAIR={ee:'ee',ea:'ee',oo:'oo',aa:'a',ii:'i',uu:'u'}, RV={ar:'ar',or:'or',er:'er',ir:'er',ur:'er'};
+const NOCODA=['h','w','y','r','qu'], NOONSET=['x','ng'];
+function units(s){
+  const u=[]; for(let i=0;i<s.length;){
+    const two=s.slice(i,i+2), after=s[i+2];
+    if(two.length==2){
+      if(VPAIR[two]){u.push({v:VPAIR[two],i,n:2});i+=2;continue}
+      if(RV[two]&&!(after&&V.includes(after))&&after!='r'){u.push({v:RV[two],i,n:2});i+=2;continue}
+      if(PAIR[two]||(two[0]==two[1])){u.push({c:PAIR[two]||(two[0]=='c'?'k':two[0]=='q'?'k':two[0]),i,n:2});i+=2;continue}
+    }
+    const c=s[i]; u.push(V.includes(c)?{v:c,i,n:1}:{c:c=='c'||c=='q'?'k':c,i,n:1}); i++;
+  } return u;
+}
+const one=u=>u.v?`0.${u.v}.`:`c.${u.c}`;
+function phonic(s){            // "catsun" -> [k.a.t, s.u.n]
+  const u=units(s),out=[]; let used=-1;
+  for(let i=0;i<u.length;i++){
+    if(!u[i].v){ const nx=u[i+1]; if(!(nx&&nx.v&&!NOONSET.includes(u[i].c))) out.push(one(u[i])); continue }
+    const p=u[i-1], on=p&&p.c&&i-1>used&&!NOONSET.includes(p.c)?p.c:'0', n=u[i+1], nn=u[i+2];
+    let co=''; if(n&&n.c&&!NOCODA.includes(n.c)&&!(nn&&nn.v&&!NOONSET.includes(n.c))) co=n.c;
+    if(co&&idx.clips[`${on}.${u[i].v}.${co}`]){ out.push(`${on}.${u[i].v}.${co}`); used=i+1; i++ }
+    else out.push(`${on}.${u[i].v}.`);
+  } return out;
+}
+
+/* ---------- state ---------- */
+let mode='cards', word='cat', slots=[], line=[], sel=-1, all=false, won=false, few=[];
+const list=()=>mode=='cards'?slots:line, box=()=>mode=='cards'?$('slots'):$('line');
+const tile=(c,i,where)=>`<button class="tile${V.includes(c)?' v':''}${where!='tray'&&i==sel?' sel':''}" data-c="${c}" data-i="${i}" data-w="${where}"><b>${c}</b></button>`;
+function draw(){
+  $('cards').hidden=mode!='cards'; $('sand').hidden=mode=='cards'; $('more').hidden=mode!='cards';
+  $('tCards').setAttribute('aria-pressed',mode=='cards'); $('tSand').setAttribute('aria-pressed',mode!='cards');
+  const az=mode!='cards'||all; $('tray').className='tray'+(az?' all':''); $('tray').style.setProperty('--c',az?'':few.length);
+  if(az)$('tray').style.removeProperty('--c');
+  $('tray').innerHTML=(az?AZ:few).map((c,i)=>tile(c,i,'tray')).join('');
+  $('more').textContent=all?'Fewer letters':'All letters';
+  drawList();
+}
+function drawList(){
+  if(mode=='cards'){
+    const n=slots.indexOf(null);
+    $('slots').innerHTML=slots.map((c,i)=>`<div class="slot${i==n&&sel<0?' next':''}" data-slot="${i}">${c?tile(c,i,'list'):''}</div>`).join('');
+    $('cards').classList.toggle('won',won);
+  }else{
+    const w=line.join(''), pic=WORDS.includes(w);
+    $('line').style.setProperty('--n',Math.max(4,line.length)); $('line').innerHTML=line.map((c,i)=>tile(c,i,'list')).join('');
+    $('empty').hidden=line.length>0; $('line').hidden=!line.length;
+    $('pop').hidden=!pic; if(pic){$('pop').src=`img/${w}.jpg`;$('pop').alt=w}
+    $('board').classList.toggle('pic',pic); $('board').classList.toggle('real',!!idx&&!!idx.clips['w.'+w]);
+  }
+}
+const hop=(i,n=1)=>{for(let k=i;k<i+n;k++){const t=box().querySelector(`.tile[data-i="${k}"]`);if(t){t.classList.remove('say');void t.offsetWidth;t.classList.add('say')}}};
+
+/* ---------- picture words ---------- */
+function deal(){
+  const need=[...new Set(word)], pick=(from,n)=>from.filter(c=>!need.includes(c)).sort(()=>Math.random()-.5).slice(0,n);
+  few=[...need,...pick([...V],2),...pick([...'bcdfghjlmnprstvwz'],5-need.length+1)].sort(()=>Math.random()-.5);
+}
+function card(w,talk=true){
+  word=w; store.at=w; save(); slots=[...w].map(()=>null); sel=-1; won=false; deal(); mode='cards';
+  const im=$('photo').querySelector('img'); im.src=`img/${w}.jpg`; im.alt='Picture to spell';
+  count(); draw(); if(talk) play(['p.make','w.'+w],{gap:.04});
+  new Image().src=`img/${nextWord()}.jpg`;
+}
+const nextWord=()=>{const i=WORDS.indexOf(word);for(let k=1;k<=WORDS.length;k++){const w=WORDS[(i+k)%WORDS.length];if(!store.done[w])return w}return WORDS[(i+1)%WORDS.length]};
+const count=()=>{const n=WORDS.filter(w=>store.done[w]).length;$('count').textContent=n?`All pictures, ${n} of ${WORDS.length} done`:'All pictures'};
+async function sayCard(){
+  const full=slots.every(Boolean), w=slots.map(c=>c||' ').join('');
+  await ready;
+  if(full&&w==word){
+    won=true; store.done[word]=1; save(); count(); drawList(); hop(0,3); party();
+    if(await play(['w.'+word])){ await wait(250); if(won) play([['p.well','p.yes','p.did','p.great','p.wow'][Math.random()*5|0]]) } return;
+  }
+  const keys=w.split(/ +/).filter(Boolean).flatMap(phonic); if(!keys.length) return hush();
+  hop(0,slots.length); const ok=await play(keys,{gap:w.trim().includes(' ')?.12:-.02});
+  if(ok&&full){ const me=turn; await wait(650); if(me!=turn) return; const p=$('photo');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint'); play(['w.'+word]) }
+}
+function party(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const r=$('slots').getBoundingClientRect(), col=['#d4263a','#1a56cf','#1c8a4a','#fff','#ee8a2a'];
+  for(let i=0;i<34;i++){const b=document.createElement('i'),a=Math.random()*6.283,d=120+Math.random()*260;b.className='bit';
+    b.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${col[i%5]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;
+    document.body.append(b);setTimeout(()=>b.remove(),1150)}
+}
+
+/* ---------- letter play ---------- */
+async function sayLine(){
+  await ready; const w=line.join(''); if(!w) return hush();
+  const real=idx.clips['w.'+w];
+  hop(0,line.length);
+  if(real&&!idx.tricky.includes(w)) return play(['w.'+w]);
+  const ok=await play(phonic(w));
+  if(ok&&real){ const me=turn; await wait(700); if(me==turn){hop(0,line.length);play(['w.'+w])} }
+}
+const say=()=>mode=='cards'?sayCard():sayLine();
+async function slow(){
+  await ready; const s=list().map(c=>c||' ').join(''); if(!s.trim()) return mode=='cards'?play(['p.make','w.'+word],{gap:.04}):0;
+  const us=[]; let o=0; for(const part of s.split(' ')){for(const u of units(part))us.push({...u,i:u.i+o});o+=part.length+1}
+  if(await play(us.map(one),{gap:.28,cb:k=>hop(us[k].i,us[k].n)})){ await wait(150); if(!won) say(); else play(['w.'+word]) }
+}
+
+/* ---------- placing letters ---------- */
+function put(c,at,from=-1){           // at: slot or insert position; from: tile being moved
+  won=false;
+  if(mode=='cards'){
+    if(at<0) return; const old=slots[at]; slots[at]=c; if(from>=0&&from!=at) slots[from]=old;
+  }else{
+    if(from>=0){line.splice(from,1); if(at>from)at--} else if(line.length>=8) return hush();
+    line.splice(at,0,c);
+  }
+  sel=-1; drawList(); say();
+}
+function tapTray(c){
+  if(sel>=0){ won=false; list()[sel]=c; sel=-1; drawList(); return say() }
+  if(mode=='cards'){ const i=slots.indexOf(null); if(i<0){ play([one(units(c)[0])]); return } put(c,i) }
+  else put(c,line.length);
+}
+function tapPlaced(i){
+  sel=sel==i?-1:i; drawList(); hop(i); play([one(units(list()[i])[0])]);
+}
+function remove(i){ won=false; if(mode=='cards')slots[i]=null; else line.splice(i,1); sel=-1; drawList(); hush() }
+
+let drag=null;
+addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.tile'); if(!t||drag||e.button) return;
+  drag={t,id:e.pointerId,x:e.clientX,y:e.clientY,c:t.dataset.c,i:t.dataset.w=='list'?+t.dataset.i:-1};
+  try{t.releasePointerCapture(e.pointerId)}catch{}
+});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!=drag.id) return;
+  if(!drag.g){ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
+    const r=drag.t.getBoundingClientRect(), g=drag.g=drag.t.cloneNode(true); g.classList.add('drag'); g.removeAttribute('data-w');
+    g.style.width=r.width+'px'; g.style.height=r.height+'px'; g.style.fontSize=getComputedStyle(drag.t).fontSize; document.body.append(g);
+    if(drag.i>=0) drag.t.classList.add('ghost'); }
+  drag.g.style.left=e.clientX+'px'; drag.g.style.top=e.clientY+'px';
+  const s=spot(e); document.querySelectorAll('.slot').forEach((q,k)=>q.classList.toggle('over',mode=='cards'&&k==s));
+});
+function spot(e){                      // where a drop at this point would land, or -1
+  if(mode=='cards'){
+    let best=-1,d=1e9; document.querySelectorAll('.slot').forEach((q,k)=>{const r=q.getBoundingClientRect(),h=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-12-r.top-r.height/2);if(h<d&&h<r.width*.95){d=h;best=k}}); return best;
+  }
+  const b=$('board').getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom) return -1;
+  let n=0; for(const q of $('line').children){const r=q.getBoundingClientRect(); if(e.clientX>r.left+r.width/2) n++} return n;
+}
+const drop=e=>{
+  if(!drag||e.pointerId!=drag.id) return; const d=drag; drag=null; d.g?.remove(); d.t.classList.remove('ghost');
+  if(e.type=='pointercancel') return drawList();
+  if(!d.g) return d.i>=0?tapPlaced(d.i):tapTray(d.c);
+  const s=spot(e); if(s>=0) put(d.c,s,d.i); else if(d.i>=0) remove(d.i); else drawList();
+};
+addEventListener('pointerup',e=>{wake();drop(e)}); addEventListener('pointercancel',drop);
+addEventListener('click',e=>{ const t=e.target.closest('.tile'); if(t&&e.detail==0) t.dataset.w=='list'?tapPlaced(+t.dataset.i):tapTray(t.dataset.c) });
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')) return;
+  if(/^[a-z]$/i.test(e.key)) tapTray(e.key.toLowerCase()); else if(e.key=='Backspace') act.back();
+});
+
+/* ---------- buttons ---------- */
+const act={ say, slow, clear(){won=false;sel=-1;if(mode=='cards')slots=slots.map(()=>null);else line=[];drawList();hush();if(mode=='cards')play(['w.'+word])},
+  back(){const l=list();let i=sel;if(i<0){i=l.length-1;while(i>=0&&!l[i])i--}if(i<0)return;remove(i);if(mode!='cards')sayLine()} };
+document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act[b.dataset.do]());
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>e.target==d&&d.close()));
+$('photo').onclick=()=>play(['w.'+word]);
+$('next').onclick=()=>card(nextWord());
+$('more').onclick=()=>{all=!all;draw()};
+$('tCards').onclick=()=>{mode='cards';sel=-1;hush();draw()}; $('tSand').onclick=()=>{mode='sand';sel=-1;hush();draw()};
+$('pics').onclick=()=>{hush();$('grid').innerHTML=WORDS.map(w=>`<button data-word="${w}" aria-label="${w}"><img src="img/${w}.jpg" alt="" loading="lazy">${store.done[w]?'<span class="star"><svg viewBox="0 0 24 24"><path d="M5 12.500l5 5L19 7"/></svg></span>':''}</button>`).join('');$('dPics').showModal()};
+$('grid').onclick=e=>{const b=e.target.closest('[data-word]');if(b){$('dPics').close();card(b.dataset.word)}};
+$('help').onclick=()=>{hush();$('dHelp').showModal()};
+$('reset').onclick=()=>{store.done={};save();count();$('reset').textContent='Ticks cleared'};
+fetch('credits.json').then(r=>r.json()).then(j=>{for(const w of WORDS){const m=j[w];if(!m)continue;const li=document.createElement('li'),a=document.createElement('a');a.href=m[2];a.textContent=m[1]||w;li.append(w+': ',a,' by '+m[0]);$('credits').append(li)}}).catch(()=>{});
+
+/* ---------- start ---------- */
+const boot=d=>{
+  card(WORDS.includes(d?.word||store.at)?(d?.word||store.at):'cat',false);
+  if(d?.slots?.length==slots.length) slots=d.slots; if(d?.line) line=d.line; if(d?.mode) mode=d.mode; draw();
+};
+const hot=window.claude?.hot; hot?.snapshot?.(()=>({word,slots,line,mode})); hot?.ready?hot.ready(boot):boot(hot?.data);
+ready.then(async()=>{                  // fetch every sound pack, cards first
+  const ps=Object.keys(idx.packs), tot=ps.reduce((a,p)=>a+idx.packs[p],0); let got=0; drawList();
+  const q=[...ps], run=async()=>{while(q.length){const p=q.shift();for(let i=0;i<3;i++)try{await pack(p);break}catch{await wait(1500)}got+=idx.packs[p];$('load').style.width=100*got/tot+'%'}};
+  await Promise.all([run(),run(),run()]); await wait(500); $('load').remove();
+}).catch(()=>{$('count').textContent='Sounds did not load. Close and reopen the page.'});
+}
+</script></body></html>
