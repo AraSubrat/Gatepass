@@ -4,6 +4,7 @@ A phonics game for a young child on an iPad. It is separate from the Gatepass ap
 
 - **Picture words**: 32 photos. Each letter placed is read together with the ones before it (c, ca, cat).
 - **Letter play**: up to eight letters in any order, read as they are spelled.
+- **Your own words**: under the ? button. Photos go to the artifact's `assets` store, words and recordings to its `db` under the viewer's private `data/users/<id>`. This part works only on the published claude.ai page, not when served locally.
 
 Run it: `cd phonics && python3 -m http.server 8000`, then open `http://localhost:8000`.
 
