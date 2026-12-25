@@ -74,6 +74,9 @@ footer{background:var(--tray);padding:14px 16px max(14px,env(safe-area-inset-bot
 dialog{border:0;border-radius:28px;padding:0;width:min(880px,calc(100vw - 32px));max-height:calc(100% - 32px);background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
 dialog::backdrop{background:#33184acc}
 dialog>div{padding:20px 24px 24px}
+#wake{width:fit-content;margin:auto;padding:8px;background:none;overflow:visible}
+#wakeGo{display:grid;justify-items:center;gap:6px;padding:28px 44px;border-radius:36px;background:var(--sun);font-size:34px;font-weight:700;box-shadow:0 8px 0 #d99b12}
+#wakeGo svg{width:110px;height:110px}
 dialog h2{margin:0;font-size:28px;line-height:1.1;flex:1}
 dialog h3{margin:18px 0 2px;font-size:18px}
 dialog p,dialog li{margin:4px 0;max-width:66ch}
@@ -155,13 +158,15 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <footer><div class="tray" id="tray"></div><button id="more">All letters</button></footer>
 <div id="load" role="progressbar" aria-label="Loading sounds"></div>
 
+<dialog id="wake"><button id="wakeGo"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>Tap to play</button></dialog>
+
 <dialog id="dPics"><div><div class="top"><h2>Pick a picture</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in Picture words. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
- <h3>Picture words</h3><p>Tap the photo to hear the word. Tap or drag a letter into a box and the letters so far are read together: c, then ca, then cat. To swap a letter, drag a new one on top, or tap the letter and then tap its replacement. Drag a letter out of its box to remove it.</p>
+ <h3>Picture words</h3><p>Tap the photo to hear the word. Tap or drag a letter into a box. A dragged letter says its own sound as it is picked up, and once it lands the letters so far are read together: c, then ca, then cat. To swap a letter, drag a new one on top, or tap the letter and then tap its replacement. Drag a letter out of its box to remove it.</p>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
  <h3>Letter play</h3><p>Up to eight letters in any order. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
- <h3>No sound?</h3><p>Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
+ <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
  <h3>Start over</h3><p>Finished pictures get a tick on this iPad.</p><button id="reset">Clear the ticks</button>
  <h3>Photo credits</h3><p>Photos from Flickr, by way of Open Images, cropped to fit. All are under the <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> licence. The voice is Kokoro, an open computer voice.</p><ul id="credits"></ul>
 </div></dialog>
@@ -198,7 +203,18 @@ const pack=async p=>{await ready;return packs[p]??=fetch(`snd/${p}.mp3`).then(r=
 function wake(){
   if(!ctx){ try{navigator.audioSession.type='playback'}catch{} ctx=new (window.AudioContext||webkitAudioContext)() }
   if(ctx.state!='running') ctx.resume().catch(()=>{});
+  if(!ctx.hum){ const n=ctx.hum=ctx.createBufferSource(); n.buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate); n.loop=true; n.connect(ctx.destination); n.start() }   // silence, so the iPad does not put the sound to sleep between letters
 }
+/* Safari lets a tap start sound, but not a drag. If sound is asleep, ask for one tap and then say it */
+async function awake(){
+  if(!ctx) return false; if(ctx.state=='running') return true;
+  ctx.resume().catch(()=>{}); for(let i=0;i<8&&ctx.state!='running';i++) await wait(50);
+  return ctx.state=='running';
+}
+const askTap=()=>{ if(!$('wake').open&&!document.querySelector('dialog[open]')) $('wake').showModal() };
+$('wake').addEventListener('cancel',e=>e.preventDefault());
+$('wakeGo').onclick=()=>{ wake(); $('wake').close(); list().some(Boolean)?say():mode=='cards'&&play(['p.make','w.'+word],{gap:.04}) };
+document.addEventListener('visibilitychange',()=>{ if(ctx) (document.hidden?ctx.suspend():ctx.resume()).catch(()=>{}) });
 for(const e of ['pointerup','touchend','click','keydown']) addEventListener(e,wake,true);
 async function clip(k){
   await ready; if(clips[k]) return clips[k];
@@ -213,8 +229,8 @@ const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
 const whole=w=>mine.get(w)?.sound?[`my.${w}.${mine.get(w).at}`]:idx.clips['w.'+w]?['w.'+w]:phonic(w);
 function hush(){turn++;for(const n of live)try{n.stop()}catch{}live=[]}
 /* play keys back to back; {gap} seconds between; cb(i) as each starts. Resolves true if not interrupted */
-async function play(keys,{gap=-.02,cb}={}){
-  hush(); const me=turn; if(!ctx) return false;
+async function play(keys,{gap=-.02,cb,soft}={}){
+  hush(); const me=turn; if(!await awake()){ if(!soft&&me==turn) askTap(); return false }
   let cs; try{await ready; keys=keys.flatMap(k=>k.startsWith('w.')?whole(k.slice(2)):[k]); cs=await Promise.all(keys.map(clip))}catch{return false}
   if(me!=turn) return false;
   let t=ctx.currentTime+.02;
@@ -361,7 +377,8 @@ addEventListener('pointermove',e=>{
   if(!drag.g){ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
     const r=drag.t.getBoundingClientRect(), g=drag.g=drag.t.cloneNode(true); g.classList.add('drag'); g.removeAttribute('data-w');
     g.style.width=r.width+'px'; g.style.height=r.height+'px'; g.style.fontSize=getComputedStyle(drag.t).fontSize; document.body.append(g);
-    if(drag.i>=0) drag.t.classList.add('ghost'); }
+    if(drag.i>=0) drag.t.classList.add('ghost');
+    play([one(units(drag.c)[0])],{soft:true}); }      // the letter says its own sound as it is picked up
   drag.g.style.left=e.clientX+'px'; drag.g.style.top=e.clientY+'px';
   const s=spot(e); document.querySelectorAll('.slot').forEach((q,k)=>q.classList.toggle('over',mode=='cards'&&k==s));
 });
@@ -520,7 +537,7 @@ $('fDel').onclick=async()=>{
 const boot=d=>{
   const at=d?.word||store.at; if(at&&!WORDS.includes(at)) wanted=at;
   card(WORDS.includes(d?.word||store.at)?(d?.word||store.at):'cat',false);
-  if(d?.slots?.length==slots.length) slots=d.slots; if(d?.line) line=d.line; if(d?.mode) mode=d.mode; draw();
+  if(d?.slots?.length==slots.length) slots=d.slots; if(d?.line) line=d.line; if(d?.mode) mode=d.mode; draw(); askTap();
 };
 const hot=window.claude?.hot; hot?.snapshot?.(()=>({word,slots,line,mode})); hot?.ready?hot.ready(boot):boot(hot?.data);
 ready.then(async()=>{                  // fetch every sound pack, cards first
