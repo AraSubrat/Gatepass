@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Phonics letter box</title>
-<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three- to seven-letter levels on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
+<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three- to seven-letter levels and a spelling bee on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -32,6 +32,12 @@ main{display:grid;padding:4px 16px 14px;gap:16px}
 #photo .round{position:absolute;right:14px;bottom:14px;width:60px;height:60px;box-shadow:0 3px 0 #0003}
 #photo .round svg{width:32px;height:32px}
 #photo.hint{animation:wig .6s}
+#bee{position:relative;container-type:size;height:100%;width:100%;background:#fff5d3;border-radius:28px;box-shadow:0 8px 0 #d99b12;display:grid;align-content:center;justify-items:center;gap:clamp(10px,3cqh,26px);padding:16px 18px;text-align:center;overflow:hidden}
+#bee p{margin:0;font-size:clamp(19px,2.3vw,28px);line-height:1.35;max-width:24em;text-wrap:balance}#beeM{font-weight:700}
+#beeS i{display:inline-block;width:4em;border-bottom:4px solid var(--ink)}#beeS b{color:var(--leaf)}
+.say3{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#bee .act{background:var(--sun)}
+.won #bee{padding-bottom:96px}
+@container (max-height:250px){#bee p{display:none}}
 .work{display:grid;gap:clamp(12px,3vh,28px);justify-items:center}
 #slots,#line{display:flex;justify-content:center;gap:clamp(6px,1.2vw,14px);width:100%}
 .slot{--s:min(12.5vw,25vh,150px,calc(46vw/var(--n,3) - 12px));flex:none;width:var(--s);height:calc(var(--s)*1.15);border-radius:22px;background:#e3a81c;box-shadow:inset 0 6px 0 #c48a08;display:grid;place-items:center;position:relative}
@@ -94,6 +100,7 @@ dialog p,dialog li{margin:4px 0;max-width:66ch}
 #grid button:not(.got) img{opacity:.42;filter:grayscale(.8)}
 #grid .got img{border:6px solid #fff;box-shadow:0 3px 9px #33184a66;transform:rotate(-2.5deg)}
 #grid .got:nth-child(3n) img{transform:rotate(3deg)}#grid .got:nth-child(3n+1) img{transform:rotate(1deg)}
+#grid .wordy{width:100%;aspect-ratio:1;border-radius:18px;background:#f3eef8;display:grid;place-items:center;font-size:19px;font-weight:700;color:#6d5a80}#grid .got .wordy{background:var(--leaf);color:#fff;border:6px solid #fff;box-shadow:0 3px 9px #33184a66;transform:rotate(-2.5deg)}
 .stars{display:flex;gap:2px;justify-content:center;height:24px}
 .stars svg,#won svg{fill:#ddd5e6;stroke:none;width:24px;height:24px}.stars .on,#won .on{fill:#f5a800}
 #won{position:absolute;left:14px;bottom:14px;display:flex;gap:4px;background:#fff;border-radius:99px;padding:8px 16px;box-shadow:0 3px 0 #0003}
@@ -166,6 +173,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <main>
  <section id="cards">
   <button id="photo" aria-label="Hear the word"><img alt=""><span id="won" role="img" hidden></span><span class="round"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></span></button>
+  <div id="bee" hidden><div class="say3"><button class="act" data-bee="w."><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Word</span></button><button class="act" data-bee="m."><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Meaning</span></button><button class="act" data-bee="s."><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Sentence</span></button></div><p id="beeM"></p><p id="beeS"></p></div>
   <div class="work">
    <div id="slots"></div>
    <div class="acts">
@@ -201,9 +209,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Until that level is open or built, they play in the level your child is on, so a name is never locked away. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
  <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
- <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter, level 4 has 6-letter and level 5 has 7-letter words. Finishing 15 words opens the next level. The spelling-bee level is still to come. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
+ <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter, level 4 has 6-letter and level 5 has 7-letter words. Levels 6 and 7 are the spelling bee. Finishing 15 words opens the next level. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
  <h3>Silent e</h3><p>In words such as “snake”, the letters read “snak” until the last e lands. Then the e stays silent and the a says its long sound: “snake”.</p>
  <h3>Words in beats</h3><p>In levels 4 and 5 gaps between the boxes show the beats of the word: rab, bit. A few words in level 5 have three: la, dy, bug. When the word is finished, each beat is said on its own and then the whole word. Clapping the beats together helps.</p>
+ <h3>Spelling bee</h3><p>There is no photo. The game says the word, what it means and a sentence with it, and your child spells it from all 26 letters. Each letter says its name when it lands, as in a real spelling bee, because words such as “friend” cannot be sounded out. If every box is full and the word is not right yet, the letters to change wiggle. Level 6 has everyday words and level 7 has champion words.</p>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
  <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
@@ -234,15 +243,67 @@ const B5='sheep train snake truck house shark clock spoon grape shirt beach brus
 const SPLIT='rab-bit rock-et bas-ket spi-der kit-ten car-rot can-dle mon-key pen-cil jack-et tur-tle sun-set flow-er par-rot muf-fin win-dow lad-der hel-met don-key buck-et pep-per tea-pot cac-tus cook-ie tur-key pil-low bot-tle liz-ard gar-den pup-pet mit-ten tun-nel cof-fee zip-per wal-let mir-ror wal-nut'.split(' ');
 const SPLIT7='chick-en rain-bow pan-cake snow-man pump-kin pen-guin cup-cake pop-corn ham-ster lob-ster la-dy-bug bal-loon roost-er pea-cock dol-phin bath-tub trum-pet sea-gull gi-raffe toast-er rac-coon chee-tah mail-box spar-row lan-tern print-er scoot-er sweat-er cab-bage glass-es os-trich cur-tain com-pass pret-zel chim-ney vol-ca-no'.split(' ');
 const solid=w=>w.replaceAll('-',''), B6=SPLIT.map(solid), B7=SPLIT7.map(solid), BEAT=Object.fromEntries([...SPLIT,...SPLIT7].map(w=>[solid(w),w.split('-')]));
-const BUILT=[...B3,...B4,...B5,...B6,...B7], TOP=5, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
+/* spelling bee: word | meaning | sentence. No photo; each letter says its name */
+const BEE1=`said|Spoke some words.|Dad said good night.
+they|More than one person.|I hope they come to my party.
+what|A word for asking about something.|Tell me what you want.
+many|A lot of things.|There are many stars in the sky.
+walk|To go on foot, slower than running.|We walk to the park.
+once|One time only.|We went to the zoo once.
+does|Another word for do, used with he, she or it.|How does a fish sleep?
+water|The clear drink that comes from rain and rivers.|I drink water when I am thirsty.
+again|One more time.|Please read the story again.
+night|The dark time, when we sleep.|The moon shines at night.
+eight|The number after seven.|A spider has eight legs.
+could|Was able to.|I wish I could fly.
+laugh|The happy sound you make when something is funny.|Your jokes make me laugh.
+little|Small, not big.|A little mouse ran past.
+mother|A woman who has a child.|The kitten ran to its mother.
+father|A man who has a child.|My father cooks dinner.
+friend|Someone you like and play with.|My friend came to play.
+school|The place where children go to learn.|We read books at school.
+people|Men, women and children.|Many people were on the bus.
+please|A kind word for asking.|May I have some juice, please?
+animal|A living thing, such as a dog, a fish or a bird.|The elephant is a very big animal.
+always|Every time.|I always brush my teeth.
+answer|What you give back to a question.|Do you know the answer?
+because|A word that tells you why.|I am happy because it is sunny.
+birthday|The day you were born, and the same day every year.|I got a cake on my birthday.`, BEE2=`island|Land with water all around it.|We sailed to a small island.
+castle|A big old stone building where kings and queens lived.|The queen lives in a castle.
+honest|Telling the truth.|Be honest and tell me the truth.
+tongue|The soft part in your mouth that you taste with.|I licked the ice cream with my tongue.
+special|Not like the others, and very good.|Today is a special day.
+strange|Odd, or hard to explain.|I heard a strange noise.
+machine|A thing with parts that does a job for us.|The washing machine is full.
+weather|Sun, rain, wind or snow outside.|The weather is hot today.
+library|A place full of books you can borrow.|We borrow books from the library.
+believe|To think that something is true.|I believe you can do it.
+science|Finding out how the world works.|We grew a plant in science class.
+biscuit|A small, flat, crunchy snack.|I dipped my biscuit in milk.
+rhythm|A steady beat in music.|Clap to the rhythm of the song.
+mountain|Very high land, taller than a hill.|There is snow on top of the mountain.
+question|Something you ask.|May I ask you a question?
+surprise|Something you did not expect.|The party was a surprise.
+treasure|Gold, gems or other precious things.|The pirates hid their treasure.
+elephant|A big grey animal with a trunk.|The elephant sprayed water with its trunk.
+dinosaur|A huge animal that lived long, long ago.|The dinosaur had very sharp teeth.
+calendar|A chart of the days and months.|We marked the day on the calendar.
+tomorrow|The day after today.|We will go to the beach tomorrow.
+different|Not the same.|My socks are two different colours.
+beautiful|Very pretty to look at.|What a beautiful rainbow!
+chocolate|A sweet, brown treat.|I like chocolate cake.
+necessary|Something you really need.|A coat is necessary in the snow.`;
+const MEAN={}; [BEE1,BEE2].forEach((t,k)=>t.split('\n').forEach(l=>{const [w,m,s]=l.split('|');MEAN[w]={m,s,lv:6+k}}));
+const BUILT=[...B3,...B4,...B5,...B6,...B7,...Object.keys(MEAN)], TOP=7, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
 let WORDS=BUILT; const mine=new Map();      // word -> {photo, sound, at}: the family's own
+const bee=w=>!mine.has(w)&&!!MEAN[w];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const src=w=>mine.has(w)?'/_blob/'+mine.get(w).photo:`img/${w}.jpg`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let store={}; try{store=JSON.parse(localStorage.phonics||'{}')}catch{}
 const save=()=>{try{localStorage.phonics=JSON.stringify(store)}catch{}};
 store.done??={}; store.open??={}; store.again??={}; store.turn??=0; store.lv??=1;      // done: word -> best stars; again: word -> turn it comes back
-const lvOf=w=>Math.min(5,Math.max(1,w.length-2)), isOpen=l=>l==1||l<=TOP&&!!store.open[l];
+const lvOf=w=>bee(w)?MEAN[w].lv:Math.min(5,Math.max(1,w.length-2)), isOpen=l=>l==1||l<=TOP&&!!store.open[l];
 const inLevel=l=>WORDS.filter(w=>lvOf(w)==l||mine.has(w)&&!isOpen(lvOf(w)));
 const finished=l=>inLevel(l).filter(w=>store.done[w]).length;
 let fresh=0;                                      // a level just opened and not yet shown
@@ -265,7 +326,7 @@ async function awake(){
 }
 const askTap=()=>{ if(!$('wake').open&&!document.querySelector('dialog[open]')) $('wake').showModal() };
 $('wake').addEventListener('cancel',e=>e.preventDefault());
-const begin=()=>{ if(!$('wake').open) return; wake(); $('wake').close(); list().some(Boolean)?say():mode=='cards'&&play(['p.make','w.'+word],{gap:.04}) };
+const begin=()=>{ if(!$('wake').open) return; wake(); $('wake').close(); list().some(Boolean)?say():mode=='cards'&&intro() };
 $('wakeGo').onclick=begin; $('wakeGo').addEventListener('touchend',e=>{e.preventDefault();begin()});      // the touch itself, as a browser can skip the click after a drag
 document.addEventListener('visibilitychange',()=>{ if(ctx) (document.hidden?ctx.suspend():ctx.resume()).catch(()=>{}) });
 for(const e of ['pointerup','touchend','click','keydown']) addEventListener(e,wake,true);
@@ -353,9 +414,9 @@ let mode='cards', word='cat', slots=[], line=[], sel=-1, all=false, won=false, f
 const list=()=>mode=='cards'?slots:line, box=()=>mode=='cards'?$('slots'):$('line');
 const tile=(c,i,where)=>`<button class="tile${V.includes(c)?' v':''}${where!='tray'&&i==sel?' sel':''}" data-c="${c}" data-i="${i}" data-w="${where}"><b>${c}</b></button>`;
 function draw(){
-  $('cards').hidden=mode!='cards'; $('sand').hidden=mode=='cards'; $('more').hidden=mode!='cards';
+  $('cards').hidden=mode!='cards'; $('sand').hidden=mode=='cards'; $('more').hidden=mode!='cards'||bee(word);
   $('tCards').setAttribute('aria-pressed',mode=='cards'); $('tSand').setAttribute('aria-pressed',mode!='cards');
-  const az=mode!='cards'||all; $('tray').className='tray'+(az?' all':''); $('tray').style.setProperty('--c',az?'':few.length>9?Math.ceil(few.length/2):few.length);
+  const az=mode!='cards'||all||bee(word); $('tray').className='tray'+(az?' all':''); $('tray').style.setProperty('--c',az?'':few.length>9?Math.ceil(few.length/2):few.length);
   if(az)$('tray').style.removeProperty('--c');
   $('tray').innerHTML=(az?AZ:few).map((c,i)=>tile(c,i,'tray')).join('');
   $('more').textContent=all?'Fewer letters':'All letters';
@@ -365,10 +426,10 @@ function drawList(){
   if(mode=='cards'){
     const n=slots.indexOf(null);
     const at=startsOf(word).slice(1); $('slots').style.setProperty('--n',slots.length+(at.length>1?.9:at.length?.6:0)); $('slots').innerHTML=slots.map((c,i)=>`<div class="slot${i==n&&sel<0?' next':''}${at.includes(i)?' beat':''}" data-slot="${i}">${c?tile(c,i,'list'):''}</div>`).join('');
-    $('cards').classList.toggle('won',won); $('won').hidden=!won; if(won){$('won').innerHTML=stars(got);$('won').setAttribute('aria-label',got+' of 3 stars')}
+    $('cards').classList.toggle('won',won); $('won').hidden=!won; if(bee(word)) drawBee(); if(won){$('won').innerHTML=stars(got);$('won').setAttribute('aria-label',got+' of 3 stars')}
     $('slots').children[asked]?.classList.add('ask'); for(const t of $('tray').children) t.classList.toggle('ask',asked>=0&&t.dataset.c==word[asked]);
   }else{
-    const w=line.join(''), pic=WORDS.includes(w);
+    const w=line.join(''), pic=WORDS.includes(w)&&!bee(w);
     $('line').style.setProperty('--n',Math.max(4,line.length)); $('line').innerHTML=line.map((c,i)=>tile(c,i,'list')).join('');
     $('empty').hidden=line.length>0; $('line').hidden=!line.length;
     $('pop').hidden=!pic; if(pic){$('pop').src=src(w);$('pop').alt=w}
@@ -386,29 +447,47 @@ function deal(){
 }
 function card(w,talk=true,m='cards'){
   word=w; store.at=w; save(); slots=[...w].map(()=>null); sel=-1; won=false; helps=0; asked=-1; deal(); mode=m; if(talk){ store.turn++; if(store.again[w]<=store.turn) store.again[w]=store.turn+4 } save();
-  const im=$('photo').querySelector('img'); im.src=src(w); im.className=mine.has(w)?'own':''; im.alt='Picture to spell';
-  count(); draw(); if(talk) play(['p.make','w.'+w],{gap:.04});
-  new Image().src=src(nextWord());
+  const b=bee(w); $('bee').hidden=!b; $('photo').hidden=b; $(b?'bee':'photo').append($('won'));
+  const im=$('photo').querySelector('img'); if(!b) im.src=src(w); im.className=mine.has(w)?'own':''; im.alt='Picture to spell';
+  count(); draw(); if(talk) intro();
+  const nx=nextWord(); if(!bee(nx)) new Image().src=src(nx);
 }
 const nextWord=()=>{                    // a tricky word whose turn has come, else the next unfinished one
   const L=inLevel(store.lv), due=L.find(w=>w!=word&&store.again[w]<=store.turn+1); if(due) return due;
   const i=L.indexOf(word);for(let k=1;k<=L.length;k++){const w=L[(i+k)%L.length];if(!store.done[w])return w}return L[(i+1)%L.length]};
 const count=()=>{$('count').textContent=`Map: level ${store.lv}`};
 const later=()=>{ if(helps) store.again[word]=store.turn+3; else if(won) delete store.again[word] };
-async function sayCard(){
+const intro=()=>bee(word)?play(['p.spell',...['w.','m.','s.','w.'].map(k=>k+word)],{gap:.4}):play(['p.make','w.'+word],{gap:.04});
+function win(){ won=true; asked=-1; got=helps?helps>1?1:2:3; store.done[word]=Math.max(store.done[word]||0,got); later(); unlock(); save(); sync(); count(); drawList(); party() }
+async function cheer(){                 // the whole word, a little praise, then the map if a level opened
+  hop(0,slots.length);
+  if(await play(['w.'+word])){ await wait(250); if(won) await play([['p.well','p.yes','p.did','p.great','p.wow'][Math.random()*5|0]]) }
+  if(won&&mode=='cards'&&!document.querySelector('dialog[open]')) celebrate();
+}
+/* spelling bee: the letter that landed says its name, once. The finished word is spelled out and then said */
+async function sayBee(at){
+  await ready; if(slots.join('')==word){ win(); if(!await play([...word].map(c=>'n.'+c),{gap:.03,cb:i=>hop(i)})) return; await wait(180); return won&&cheer() }
+  const i=at??slots.findLastIndex(Boolean); if(i<0) return hush(); hop(i);
+  if(await play(['n.'+slots[i]])&&slots.every(Boolean)){ const me=turn; await wait(300); if(me==turn) slots.forEach((c,k)=>{if(c!=word[k]) nudge($('slots').querySelector(`.tile[data-i="${k}"]`))}) }      // full but not right: those letters wiggle, silently
+}
+function drawBee(){
+  const {m,s}=MEAN[word], [a,b]=s.split(new RegExp(`\\b${word}\\b`,'i')); $('beeM').textContent=m;
+  $('beeS').innerHTML=esc(a)+(won?`<b>${word}</b>`:'<i aria-label="the word"></i>')+esc(b);
+}
+$('bee').onclick=e=>{const b=e.target.closest('[data-bee]');if(b)play([b.dataset.bee+word])};
+async function sayCard(at){
+  if(bee(word)) return sayBee(at);
   const full=slots.every(Boolean), w=slots.map(c=>c||' ').join('');
   await ready;
   const beats=BEAT[word], from=startsOf(word);
   if(full&&w==word){
-    won=true; asked=-1; got=helps?helps>1?1:2:3; store.done[word]=Math.max(store.done[word]||0,got); later(); unlock(); save(); sync(); count(); drawList(); party();
+    win();
     if(beats){                             // rab, bit, then rabbit
       const said=beats.map(b=>says(word,b)); let k=0; const first=new Map(said.map((a,b)=>[(k+=a.length)-a.length,b]));
       if(!await play(said.flat(),{gap:.16,cb:k=>{const b=first.get(k); if(b!=null) hop(from[b],beats[b].length)}})) return;
       await wait(180); if(!won) return;
     }
-    hop(0,slots.length);
-    if(await play(['w.'+word])){ await wait(250); if(won) await play([['p.well','p.yes','p.did','p.great','p.wow'][Math.random()*5|0]]) }
-    if(won&&mode=='cards'&&!document.querySelector('dialog[open]')) celebrate(); return;
+    return cheer();
   }
   const pre=w.trimEnd(), blend=`h.${word}.${pre.length}`;      // the right start of a longer word has its own blended recording
   const say1=(t,beat)=>{ const q=t.trimEnd(); return q&&beat.startsWith(q)?says(word,q):q.split(/ +/).filter(Boolean).flatMap(phonic) };
@@ -418,18 +497,18 @@ async function sayCard(){
 }
 function help(){                        // say the next sound and show where it goes and which letter makes it
   if(won) return; const i=slots.findIndex((c,k)=>c!=word[k]); if(i<0) return;
-  if(asked!=i) helps++; asked=i; drawList(); const ps=parts(word); let p=ps.find(q=>i>=q.i&&i<q.i+q.n); if(p.k=='-') p=ps.findLast(q=>q.k[0]=='0'); play([p.k]);      // for a silent e, the long vowel it makes
+  if(asked!=i) helps++; asked=i; drawList(); if(bee(word)) return play(['n.'+word[i]]); const ps=parts(word); let p=ps.find(q=>i>=q.i&&i<q.i+q.n); if(p.k=='-') p=ps.findLast(q=>q.k[0]=='0'); play([p.k]);      // for a silent e, the long vowel it makes
 }
 $('hint').onclick=()=>ready.then(help);
 
 /* ---------- map and stickers ---------- */
-const STOPS=[[11,66],[27,28],[43,66],[59,28],[75,66],[89,28]], NAMES=['3 letters','4 letters','5 letters','6 letters','7 letters','Spelling bee'];
+const STOPS=[[9,66],[22.5,28],[36,66],[49.5,28],[63,66],[76.5,28],[90,66]], NAMES=['3 letters','4 letters','5 letters','6 letters','7 letters','Bee words','Champion'];
 const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', CROWN='<svg viewBox="0 0 24 24"><path d="M4 18h16l1-11-5 4-4-6-4 6-5-4z"/></svg>';
 function openMap(now=0){
   hush(); $('mapTitle').textContent=now?`Level ${now} is open!`:'Map';
   $('map').innerHTML=`<svg viewBox="0 0 100 50" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke" points="${STOPS.map(([x,y])=>x+','+y/2).join(' ')}"/></svg>`+NAMES.map((n,k)=>{
     const l=k+1, o=isOpen(l), sub=o?`${finished(l)} of ${inLevel(l).length}`:l<=TOP?'Locked':'Coming soon';
-    return `<button class="stop${o?' open':''}${l==store.lv?' here':''}${l==now?' fresh':''}" data-lv="${l}" style="--x:${STOPS[k][0]}%;--y:${STOPS[k][1]}%" aria-label="Level ${l}, ${n}, ${sub}"><i>${o?l:l==6?CROWN:l<=TOP?LOCK:l}</i><b>${n}</b><span>${sub}</span></button>`}).join('');
+    return `<button class="stop${o?' open':''}${l==store.lv?' here':''}${l==now?' fresh':''}" data-lv="${l}" style="--x:${STOPS[k][0]}%;--y:${STOPS[k][1]}%" aria-label="Level ${l}, ${n}, ${sub}"><i>${l==7?CROWN:o?l:l<=TOP?LOCK:l}</i><b>${n}</b><span>${sub}</span></button>`}).join('');
   const f=finished(store.lv), more=store.lv<TOP&&!isOpen(store.lv+1);
   $('trail').hidden=$('toGo').hidden=!more; if(more){ $('trail').innerHTML=Array.from({length:NEED},(_,k)=>`<i${k<f?' class="on"':''}></i>`).join(''); $('toGo').textContent=`${NEED-f} more to open level ${store.lv+1}` }
   if(!$('dMap').open) $('dMap').showModal();
@@ -442,6 +521,7 @@ function openBook(){
   hush(); const seen=new Set(); let h=''; $('total').textContent=WORDS.reduce((a,w)=>a+(store.done[w]||0),0)+' stars';
   for(let l=1;l<=TOP;l++){ if(!isOpen(l)) continue; const L=inLevel(l).filter(w=>!seen.has(w)); L.forEach(w=>seen.add(w));
     h+=`<h3>Level ${l}: ${L.filter(w=>store.done[w]).length} of ${L.length} stickers</h3><div class="sheet">`+L.map(w=>{const n=store.done[w]||0;
+      if(bee(w)) return `<button data-word="${w}" data-lv="${l}" class="${n?'got':''}" aria-label="${n?w+', '+n+' stars':'a word still to spell'}"><span class="wordy">${n?w:'?'}</span><span class="stars">${n?stars(n):''}</span></button>`;
       return `<button data-word="${w}" data-lv="${l}" class="${n?'got':''}" aria-label="${w}, ${n} stars"><img src="${esc(src(w))}" class="${mine.has(w)?'own':''}" alt="" loading="lazy"><span class="stars">${n?stars(n):''}</span></button>`}).join('')+'</div>' }
   $('grid').innerHTML=h; $('dPics').showModal();
 }
@@ -462,9 +542,12 @@ async function sayLine(){
   const ok=await play(phonic(w));
   if(ok&&real){ const me=turn; await wait(700); if(me==turn){hop(0,line.length);play(['w.'+w])} }
 }
-const say=()=>mode=='cards'?sayCard():sayLine();
+const say=at=>mode=='cards'?sayCard(at):sayLine();
+const solo=c=>mode=='cards'&&bee(word)?'n.'+c:one(units(c)[0]);
 async function slow(){
-  await ready; const s=list().map(c=>c||' ').join('').trimEnd(); if(!s.trim()) return mode=='cards'?play(['p.make','w.'+word],{gap:.04}):0;
+  await ready; if(mode=='cards'&&bee(word)){ const at=slots.flatMap((c,i)=>c?[i]:[]); if(!at.length) return intro();
+    if(await play(at.map(i=>'n.'+slots[i]),{gap:.28,cb:k=>hop(at[k])})&&won){ await wait(150); if(won) play(['w.'+word]) } return }
+  const s=list().map(c=>c||' ').join('').trimEnd(); if(!s.trim()) return mode=='cards'?intro():0;
   const us=[]; let o=0; for(const part of s.split(' ')){for(const u of units(part))us.push({...u,i:u.i+o});o+=part.length+1}
   const ps=mode=='cards'&&word.startsWith(s)?parts(word).filter(p=>p.i<s.length):[], end=ps.at(-1);
   if(end&&end.i+end.n==s.length&&(s==word||!PARTS[word]?.endsWith('-:1'))){ us.length=0; us.push(...ps.filter(p=>p.k!='-')) }          // the word's own sounds, once whole ones are placed
@@ -480,15 +563,15 @@ function put(c,at,from=-1){           // at: slot or insert position; from: tile
     if(from>=0){line.splice(from,1); if(at>from)at--} else if(line.length>=8) return hush();
     line.splice(at,0,c);
   }
-  sel=-1; drawList(); say();
+  sel=-1; drawList(); say(at);
 }
 function tapTray(c){
-  if(sel>=0){ won=false; list()[sel]=c; sel=-1; drawList(); return say() }
-  if(mode=='cards'){ const i=slots.indexOf(null); if(i<0){ play([one(units(c)[0])]); return } put(c,i) }
+  if(sel>=0){ won=false; const at=sel; list()[at]=c; sel=-1; drawList(); return say(at) }
+  if(mode=='cards'){ const i=slots.indexOf(null); if(i<0){ play([solo(c)]); return } put(c,i) }
   else put(c,line.length);
 }
 function tapPlaced(i){
-  sel=sel==i?-1:i; drawList(); hop(i); play([one(units(list()[i])[0])]);
+  sel=sel==i?-1:i; drawList(); hop(i); play([solo(list()[i])]);
 }
 function remove(i){ won=false; asked=-1; if(mode=='cards')slots[i]=null; else line.splice(i,1); sel=-1; drawList(); hush() }
 
@@ -531,7 +614,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- buttons ---------- */
-const act={ say, slow, clear(){later();won=false;helps=0;asked=-1;sel=-1;if(mode=='cards')slots=slots.map(()=>null);else line=[];drawList();hush();if(mode=='cards')play(['w.'+word])},
+const act={ say:()=>say(), slow, clear(){later();won=false;helps=0;asked=-1;sel=-1;if(mode=='cards')slots=slots.map(()=>null);else line=[];drawList();hush();if(mode=='cards')play(['w.'+word])},
   back(){const l=list();let i=sel;if(i<0){i=l.length-1;while(i>=0&&!l[i])i--}if(i<0)return;remove(i);if(mode!='cards')sayLine()} };
 document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act[b.dataset.do]());
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -555,7 +638,7 @@ let col=null, assets=null, state='wait', wanted=null;      // state: wait | ok |
 const PROG='progress-1'; let syncT=0;
 const sync=()=>{ clearTimeout(syncT); syncT=setTimeout(()=>{ if(state=='ok') col.doc(PROG).set({done:store.done,open:store.open,reset:store.reset||0}).catch(()=>{}) },1200) };
 function merge(m){                        // the newest "clear" wins; otherwise keep the best of both
-  const ok=o=>Object.fromEntries(Object.entries(o||{}).filter(([w,n])=>/^[a-z]{2,8}$/.test(w)&&n>=1&&n<=3)), key=()=>JSON.stringify([Object.entries(store.done).sort(),Object.keys(store.open).sort(),store.reset||0]);
+  const ok=o=>Object.fromEntries(Object.entries(o||{}).filter(([w,n])=>/^[a-z]{2,12}$/.test(w)&&n>=1&&n<=3)), key=()=>JSON.stringify([Object.entries(store.done).sort(),Object.keys(store.open).sort(),store.reset||0]);
   const far=ok(m?.done), a=m?.reset||0, b=store.reset||0;
   if(a>b){ store.done=far; store.open={...m.open}; store.reset=a; store.again={}; if(!isOpen(store.lv)) store.lv=1 }
   else if(a==b&&m){ for(const w in far) store.done[w]=Math.max(store.done[w]||0,far[w]); Object.assign(store.open,m.open) }
