@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Phonics letter box</title>
+<title>Letter Bees</title>
 <meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three- to seven-letter levels and a spelling bee on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,6 +49,9 @@ main{display:grid;padding:4px 16px 14px;gap:16px}
 .tile b{pointer-events:none;transform:translateY(-4%)}
 .slot .tile,#line .tile{width:100%;height:100%;font-size:calc(var(--s)*.82);border-radius:22px}
 .tile.sel{box-shadow:0 6px 0 #b9b2c4,0 0 0 6px var(--ink)}
+#board.over{box-shadow:inset 0 6px 0 #e9c766,inset 0 0 0 6px var(--tray)}
+#line .tile{position:relative}#line .tile.over{box-shadow:0 6px 0 #b9b2c4,0 0 0 6px var(--tray)}
+#line .before::before,#line .after::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-radius:9px;background:var(--tray);left:-10px}#line .after::after{left:auto;right:-10px}
 .tile.say{animation:hop .32s}
 .tile.nudge{animation:wig .4s}
 .tile.drag{position:fixed;z-index:9;pointer-events:none;margin:0;transform:translate(-50%,-62%) scale(1.12) rotate(-3deg);box-shadow:0 18px 18px #0003}
@@ -165,7 +168,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 </style></head><body>
 
 <header>
- <h1>Letter box</h1>
+ <h1>Letter Bees</h1>
  <nav><button id="tHome" aria-pressed="true">Map</button><button id="tCards" aria-pressed="false">Picture words</button><button id="tSand" aria-pressed="false">Letter play</button></nav>
  <div class="side"><button class="round" id="help" aria-label="For grown-ups"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 18v.1"/></svg></button></div>
 </header>
@@ -193,7 +196,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
   </div>
  </section>
  <section id="sand" hidden>
-  <div id="board"><img id="pop" alt="" hidden><p id="empty">Tap any letters, in any order,<br>and hear what they say.</p><div id="line"></div></div>
+  <div id="board"><img id="pop" alt="" hidden><p id="empty">Tap or drag any letters, in any order,<br>and hear what they say.</p><div id="line"></div></div>
   <div class="acts">
    <button class="act go" data-do="say"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Say it</span></button>
    <button class="act" data-do="slow"><svg viewBox="0 0 24 24"><path d="M3 18h15c2 0 3-1.500 3-4V9M21 9l1-3M21 9l-2.500-2.500"/><circle cx="10" cy="12" r="6"/><path d="M10 12a2 2 0 1 0 2 2"/></svg><span>Slowly</span></button>
@@ -211,13 +214,13 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <dialog id="dPics"><div><div class="top"><h2>Sticker book</h2><strong id="total"></strong><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Tap one to change it. <span id="kept">They are saved with this page in your Claude account, so they appear wherever you sign in.</span></p><div id="mine"></div><p id="mineMsg" role="status"></p>
- <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
+ <h3>Picture words</h3><p>Tap the photo to hear the word. Tap a letter and it goes into the next box, or drag it into any box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top, or tap it and then tap its replacement. To remove one, drag it out of its box.</p>
  <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter, level 4 has 6-letter and level 5 has 7-letter words. Levels 6 and 7 are the spelling bee. Every level is open, so each child can start where it suits. On the map, the circle of a level fills with green as its words are finished: half the words, half green. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p>
  <h3>Silent e</h3><p>In words such as “snake”, the letters read “snak” until the last e lands. Then the e stays silent and the a says its long sound: “snake”.</p>
  <h3>Words in beats</h3><p>In levels 4 and 5 gaps between the boxes show the beats of the word: rab, bit. A few words in level 5 have three: la, dy, bug. When the word is finished, each beat is said on its own and then the whole word. Clapping the beats together helps.</p>
  <h3>Spelling bee</h3><p>There is no photo. The game says the word, what it means and a sentence with it, and your child spells it from all 26 letters. Each letter says its name when it lands, as in a real spelling bee, because words such as “friend” cannot be sounded out. If every box is full and the word is not right yet, the letters to change wiggle. Level 6 has everyday words and level 7 has champion words.</p>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
- <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. Real words are said properly, and made-up ones are read smoothly the way they are spelled. For tricky words such as “the” or “said”, the letters are read first, then the real word.</p>
+ <h3>Letter play</h3><p>Tap letters to add them, or drag them onto the board, up to eight, in any order. To swap one, drag a new one on top, or tap it and then tap its replacement. Drag a letter along the line to move it, or off the board to remove it. Pairs such as sh, ch, th, ee and oo make their joint sound. Real words are said properly, and made-up ones are read smoothly the way they are spelled. For tricky words such as “the” or “said”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
  <div id="site" hidden><h3>Keep it on the iPad</h3><p>In Safari, tap the Share button and then “Add to Home Screen”. The game then opens like an app, works without the internet once everything has loaded, and keeps stars and your own words safe. In an ordinary browser tab, an iPad may clear them if the game is not used for a week.</p><p id="off" role="status"></p>
  <h3>Privacy</h3><p>No account, no adverts and no tracking. Stars, photos and recordings stay on this device. <a href="privacy.html">Read the privacy note</a>.</p></div>
@@ -651,23 +654,25 @@ async function slow(){
 }
 
 /* ---------- placing letters ---------- */
-function put(c,at,from=-1){           // at: slot or insert position; from: tile being moved
+function put(c,at,from=-1,swap=false){           // at: slot or insert position; from: tile being moved; swap: letter play, dropped on top of a letter
   won=false; asked=-1;
   if(mode=='cards'){
     if(at<0) return; const old=slots[at]; slots[at]=c; if(from>=0&&from!=at) slots[from]=old;
   }else{
-    if(from>=0){line.splice(from,1); if(at>from)at--} else if(line.length>=8) return hush();
-    line.splice(at,0,c);
+    if(from>=0&&swap){ line[from]=line[at]; line[at]=c; sel=-1; drawList(); return say(at) }
+    if(from>=0){line.splice(from,1); if(at>from)at--} else if(line.length>=8&&!swap){ drawList(); return hush() }
+    line.splice(at,0,c); if(from<0&&swap) line.splice(at+1,1);
   }
   sel=-1; drawList(); say(at);
 }
 function tapTray(c){
   if(sel>=0){ won=false; const at=sel; list()[at]=c; sel=-1; drawList(); return say(at) }
-  if(mode=='cards'){ const i=slots.indexOf(null); if(i<0){ play([solo(c)]); return } put(c,i) }
+  if(mode=='cards'){ const i=slots.indexOf(null); if(i<0) return document.querySelectorAll(`#tray [data-c="${c}"]`).forEach(nudge); put(c,i) }      // no empty box: a wiggle, no sound
   else put(c,line.length);
 }
 function tapPlaced(i){
-  sel=sel==i?-1:i; drawList(); hop(i); play([solo(list()[i])]);
+  if(mode=='cards'&&won) return nudge($('slots').querySelector(`.tile[data-i="${i}"]`));
+  sel=sel==i?-1:i; drawList(); if(mode!='cards'){ hop(i); play([solo(list()[i])]) }      // picture words: chosen silently, the next letter tapped takes its place
 }
 function remove(i){ won=false; asked=-1; if(mode=='cards')slots[i]=null; else line.splice(i,1); sel=-1; drawList(); hush() }
 
@@ -679,27 +684,37 @@ addEventListener('pointerdown',e=>{
 });
 addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!=drag.id) return;
-  if(!drag.g){ if(mode!='cards'||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
+  const gone=Math.hypot(e.clientX-drag.x,e.clientY-drag.y); drag.far=Math.max(drag.far||0,gone);
+  if(!drag.g){ if(gone<10) return;
     const r=drag.t.getBoundingClientRect(), g=drag.g=drag.t.cloneNode(true); g.classList.add('drag'); g.removeAttribute('data-w');
     g.style.width=r.width+'px'; g.style.height=r.height+'px'; g.style.fontSize=getComputedStyle(drag.t).fontSize; document.body.append(g);
     if(drag.i>=0) drag.t.classList.add('ghost'); }
   drag.g.style.left=e.clientX+'px'; drag.g.style.top=e.clientY+'px';
-  const s=spot(e); document.querySelectorAll('.slot').forEach((q,k)=>q.classList.toggle('over',mode=='cards'&&k==s));
+  const s=spot(e);
+  if(mode=='cards') document.querySelectorAll('.slot').forEach((q,k)=>q.classList.toggle('over',k==s));
+  else{ const p=place(e); $('board').classList.toggle('over',s>=0); $('line').querySelectorAll('.tile').forEach((q,k)=>{q.classList.toggle('over',s>=0&&p.swap&&k==s);q.classList.toggle('before',s>=0&&!p.swap&&k==s);q.classList.toggle('after',s>=0&&!p.swap&&s==line.length&&k==s-1)}) }
 });
 function spot(e){                      // where a drop at this point would land, or -1
   if(mode=='cards'){
     let best=-1,d=1e9; document.querySelectorAll('.slot').forEach((q,k)=>{const r=q.getBoundingClientRect(),h=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-12-r.top-r.height/2);if(h<d&&h<Math.max(r.width*1.2,110)){d=h;best=k}}); return best;
   }
-  return -1;
+ const r=$('board').getBoundingClientRect(); return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom?place(e).at:-1;
 }
-const nudge=t=>{t.classList.remove('nudge');void t.offsetWidth;t.classList.add('nudge')};   // picture words are drag only: a tap makes no sound
+function place(e){                     // letter play: on the middle of a letter takes its place, elsewhere goes between
+  const b=[...$('line').querySelectorAll('.tile')].map(q=>q.getBoundingClientRect());
+  for(const [k,r] of b.entries()) if(Math.abs(e.clientX-r.left-r.width/2)<r.width*.26&&Math.abs(e.clientY-12-r.top-r.height/2)<r.height*.55) return {at:k,swap:true};
+  const k=b.findIndex(r=>e.clientX<r.left+r.width/2); return {at:k<0?b.length:k,swap:false};
+}
+const nudge=t=>{t.classList.remove('nudge');void t.offsetWidth;t.classList.add('nudge')};
 let lifted=-1e9;
 const drop=e=>{
   lifted=e.timeStamp;
-  if(!drag||e.pointerId!=drag.id) return; const d=drag; drag=null; d.g?.remove(); d.t.classList.remove('ghost');
+  if(!drag||e.pointerId!=drag.id) return; const d=drag; drag=null; d.g?.remove(); d.t.classList.remove('ghost'); document.querySelectorAll('.over,.before,.after').forEach(q=>q.classList.remove('over','before','after'));
   if(e.type=='pointercancel') return drawList();
-  if(!d.g) return mode=='cards'?nudge(d.t):d.i>=0?tapPlaced(d.i):tapTray(d.c);
-  const s=spot(e); if(s>=0) put(d.c,s,d.i); else if(d.i>=0) remove(d.i); else drawList();
+  if(!d.g||d.far<24) return d.i>=0?tapPlaced(d.i):tapTray(d.c);      // a small finger wobbles: that is still a tap
+  const s=spot(e), swap=mode!='cards'&&s>=0&&place(e).swap;
+  if(s>=0&&mode!='cards'&&d.i>=0&&(s==d.i||!swap&&s==d.i+1)) drawList();      // put back where it was: silent
+  else if(s>=0) put(d.c,s,d.i,swap); else if(d.i>=0) remove(d.i); else drawList();
 };
 addEventListener('pointerup',e=>{wake();drop(e)}); addEventListener('pointercancel',drop);
 addEventListener('click',e=>{ const t=e.target.closest('.tile'); if(t&&e.detail==0&&e.timeStamp-lifted>700) t.dataset.w=='list'?tapPlaced(+t.dataset.i):tapTray(t.dataset.c) });
@@ -771,7 +786,7 @@ function listen(){
 }
 /* the same few calls as the Claude database, kept in this browser. A photo is stored as its data: address */
 async function device(){
-  const ask=q=>new Promise((y,n)=>{q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)}), o=indexedDB.open('letter-box',1); o.onupgradeneeded=()=>o.result.createObjectStore('words');
+  const ask=q=>new Promise((y,n)=>{q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)}), o=indexedDB.open('letter-bees',1); o.onupgradeneeded=()=>o.result.createObjectStore('words');
   const d=await ask(o), st=m=>d.transaction('words',m).objectStore('words'); let tell=()=>{};
   const write=async(f,quiet)=>{ const t=d.transaction('words','readwrite'); f(t.objectStore('words')); await new Promise((y,n)=>{t.oncomplete=y;t.onabort=t.onerror=()=>n({code:t.error?.name=='QuotaExceededError'?'quota_exceeded':'x'})}); if(!quiet) await tell() };
   return {assets:{upload:b=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y({id:r.result});r.onerror=n;r.readAsDataURL(b)}),delete:async()=>{}},
@@ -868,7 +883,7 @@ $('fDel').onclick=async()=>{
 
 /* website only: sw.js keeps every file it passes on, so ask once for each one that is not kept yet */
 async function offline(){
-  try{ await navigator.serviceWorker.ready; const all=await (await fetch('files.json')).json(), c=await caches.open('letter-box'); let left=0;
+  try{ await navigator.serviceWorker.ready; const all=await (await fetch('files.json')).json(), c=await caches.open('letter-bees'); let left=0;
     const q=[]; for(const [p,h] of Object.entries(all)) if(!await c.match(p+'?v='+h)) q.push(p);
     const run=async()=>{while(q.length){const p=q.shift();try{const r=await fetch(p);await r.arrayBuffer();if(!r.ok)left++}catch{left++} $('off').textContent=`Getting ready to work without the internet: ${q.length} files to go.`}}; await Promise.all([run(),run()]);
     $('off').textContent=left?'Not everything is stored yet. Open the game again with the internet on.':'Ready to play without the internet.';
