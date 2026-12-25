@@ -2,7 +2,7 @@
 
 A phonics game for a young child on an iPad. It is separate from the Gatepass app and shares no code with it.
 
-- **Picture words**: 61 photos in two levels, 3-letter and 4-letter words. Letters are dragged. Each letter placed is read together with the ones before it (c, ca, cat).
+- **Picture words**: 92 photos in three levels, 3-, 4- and 5-letter words. Letters are dragged. Each letter placed is read together with the ones before it (c, ca, cat).
 - **Levels, stars, stickers**: 15 finished words open the next level. No Help earns 3 stars. Words that needed Help come back. Progress is kept in `localStorage` and in the artifact's `db` as `progress-1`.
 - **Letter play**: up to eight letters in any order, read as they are spelled.
 - **Your own words**: under the ? button. Photos go to the artifact's `assets` store, words and recordings to its `db` under the viewer's private `data/users/<id>`. This part works only on the published claude.ai page, not when served locally.

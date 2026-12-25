@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Phonics letter box</title>
-<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three-letter and four-letter levels on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
+<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three-, four- and five-letter levels on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -200,7 +200,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Until that level is open or built, they play in the level your child is on, so a name is never locked away. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
  <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
- <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words and level 2 has 4-letter words. Finishing 15 words opens the next level. Longer levels are still to come. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
+ <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter words and level 3 has 5-letter words. Finishing 15 words opens the next level. Longer levels are still to come. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
+ <h3>Silent e</h3><p>In words such as “snake”, the letters read “snak” until the last e lands. Then the e stays silent and the a says its long sound: “snake”.</p>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
  <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
@@ -226,7 +227,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 const $=i=>document.getElementById(i), V='aeiou', AZ=[...'abcdefghijklmnopqrstuvwxyz'];
 const B3='cat hat dog pig sun bus hen bed map bag cup box fox van fan jam pen jet net pot tap tin bin zip hut bug mug jug tub ant egg ox'.split(' ');
 const B4='frog fish duck milk ship tent lamp sock bell drum moon nest tree star ring flag lock crab leaf boat bird belt doll fork goat book sink corn plug'.split(' ');
-const BUILT=[...B3,...B4], TOP=2, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
+const B5='sheep train snake truck house shark clock spoon grape shirt beach brush globe horse shell cloud snail chair dress stone wheel mouse plant whale teeth crown skate bread broom peach skunk'.split(' ');
+const BUILT=[...B3,...B4,...B5], TOP=3, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
 let WORDS=BUILT; const mine=new Map();      // word -> {photo, sound, at}: the family's own
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const src=w=>mine.has(w)?'/_blob/'+mine.get(w).photo:`img/${w}.jpg`;
@@ -302,8 +304,12 @@ function units(s){
     const c=s[i]; u.push(V.includes(c)?{v:c,i,n:1}:{c:c=='c'||c=='q'?'k':c,i,n:1}); i++;
   } return u;
 }
-/* words whose letters do not follow the rules above: sound and how many letters it covers */
-const PARTS={boat:'c.b:1 0.oa.:2 c.t:1',goat:'c.g:1 0.oa.:2 c.t:1',book:'c.b:1 0.uu.:2 c.k:1',sink:'c.s:1 0.i.:1 c.ng:1 c.k:1'};
+/* words whose letters do not follow the rules above: sound and how many letters it covers.
+   "-" is a silent e: it says nothing itself, but turns the vowel before it into its long sound */
+const PARTS={snake:'c.s:1 c.n:1 0.ai.:1 c.k:1 -:1',grape:'c.g:1 c.r:1 0.ai.:1 c.p:1 -:1',skate:'c.s:1 c.k:1 0.ai.:1 c.t:1 -:1',whale:'c.w:2 0.ai.:1 c.l:1 -:1',
+globe:'c.g:1 c.l:1 0.oa.:1 c.b:1 -:1',stone:'c.s:1 c.t:1 0.oa.:1 c.n:1 -:1',train:'c.t:1 c.r:1 0.ai.:2 c.n:1',snail:'c.s:1 c.n:1 0.ai.:2 c.l:1',
+house:'c.h:1 0.ow.:2 c.s:2',mouse:'c.m:1 0.ow.:2 c.s:2',cloud:'c.k:1 c.l:1 0.ow.:2 c.d:1',crown:'c.k:1 c.r:1 0.ow.:2 c.n:1',horse:'c.h:1 0.or.:2 c.s:2',bread:'c.b:1 c.r:1 0.e.:2 c.d:1',chair:'c.ch:2 0.air.:3',skunk:'c.s:1 c.k:1 0.u.:1 c.ng:1 c.k:1',
+boat:'c.b:1 0.oa.:2 c.t:1',goat:'c.g:1 0.oa.:2 c.t:1',book:'c.b:1 0.uu.:2 c.k:1',sink:'c.s:1 0.i.:1 c.ng:1 c.k:1'};
 function parts(w){ if(!PARTS[w]) return units(w).map(u=>({i:u.i,n:u.n,k:one(u)})); let i=0; return PARTS[w].split(' ').map(q=>{const [k,n]=q.split(':');return{i:(i+=+n)-n,n:+n,k}}) }
 const one=u=>u.v?`0.${u.v}.`:`c.${u.c}`;
 function phonic(s){            // "catsun" -> [k.a.t, s.u.n]
@@ -379,7 +385,7 @@ async function sayCard(){
 }
 function help(){                        // say the next sound and show where it goes and which letter makes it
   if(won) return; const i=slots.findIndex((c,k)=>c!=word[k]); if(i<0) return;
-  if(asked!=i) helps++; asked=i; drawList(); const p=parts(word).find(q=>i>=q.i&&i<q.i+q.n); play([p.k]);
+  if(asked!=i) helps++; asked=i; drawList(); const ps=parts(word); let p=ps.find(q=>i>=q.i&&i<q.i+q.n); if(p.k=='-') p=ps.findLast(q=>q.k[0]=='0'); play([p.k]);      // for a silent e, the long vowel it makes
 }
 $('hint').onclick=()=>ready.then(help);
 
@@ -428,7 +434,7 @@ async function slow(){
   await ready; const s=list().map(c=>c||' ').join('').trimEnd(); if(!s.trim()) return mode=='cards'?play(['p.make','w.'+word],{gap:.04}):0;
   const us=[]; let o=0; for(const part of s.split(' ')){for(const u of units(part))us.push({...u,i:u.i+o});o+=part.length+1}
   const ps=mode=='cards'&&word.startsWith(s)?parts(word).filter(p=>p.i<s.length):[], end=ps.at(-1);
-  if(end&&end.i+end.n==s.length){ us.length=0; us.push(...ps) }          // the word's own sounds, once whole ones are placed
+  if(end&&end.i+end.n==s.length&&(s==word||!PARTS[word]?.endsWith('-:1'))){ us.length=0; us.push(...ps.filter(p=>p.k!='-')) }          // the word's own sounds, once whole ones are placed
   if(await play(us.map(u=>u.k||one(u)),{gap:.28,cb:k=>hop(us[k].i,us[k].n)})){ await wait(150); if(!won) say(); else play(['w.'+word]) }
 }
 
@@ -504,8 +510,9 @@ $('tCards').onclick=()=>{mode='cards';sel=-1;hush();draw()}; $('tSand').onclick=
 $('pics').onclick=openBook;
 $('grid').onclick=e=>{const b=e.target.closest('[data-word]');if(b){$('dPics').close();store.lv=+b.dataset.lv;card(b.dataset.word)}};
 $('help').onclick=()=>{hush();drawMine();drawOpen();const b=$('reset');b.classList.remove('del');b.textContent='Clear stars and stickers';$('dHelp').showModal()};
-const drawOpen=()=>{$('openUp').textContent=isOpen(2)?'Level 2 is open':'Open level 2 now';$('openUp').disabled=isOpen(2)};
-$('openUp').onclick=()=>{store.open[2]=1;save();sync();drawOpen()};
+const shut=()=>{for(let l=2;l<=TOP;l++)if(!isOpen(l))return l;return 0};
+const drawOpen=()=>{const l=shut();$('openUp').textContent=l?`Open level ${l} now`:'All levels so far are open';$('openUp').disabled=!l};
+$('openUp').onclick=()=>{store.open[shut()]=1;save();sync();drawOpen()};
 $('reset').onclick=()=>{ const b=$('reset'); if(!b.classList.contains('del')){b.classList.add('del');b.textContent='Tap again to clear them all';return}
   b.classList.remove('del'); Object.assign(store,{done:{},open:{},again:{},turn:0,lv:1,reset:Date.now()}); fresh=0; save(); sync(); drawOpen(); card(inLevel(1)[0],false,mode); b.textContent='Stars and stickers cleared' };
 fetch('credits.json').then(r=>r.json()).then(j=>{for(const w of BUILT){const m=j[w];if(!m)continue;const li=document.createElement('li'),a=document.createElement('a');a.href=m[2];a.textContent=m[1]||w;li.append(w+': ',a,' by '+m[0]);$('credits').append(li)}}).catch(()=>{});
