@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Phonics letter box</title>
-<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three- to six-letter levels on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
+<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three- to seven-letter levels on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -201,9 +201,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Until that level is open or built, they play in the level your child is on, so a name is never locked away. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
  <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
- <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter and level 4 has 6-letter words. Finishing 15 words opens the next level. Longer levels are still to come. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
+ <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter, level 4 has 6-letter and level 5 has 7-letter words. Finishing 15 words opens the next level. The spelling-bee level is still to come. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
  <h3>Silent e</h3><p>In words such as “snake”, the letters read “snak” until the last e lands. Then the e stays silent and the a says its long sound: “snake”.</p>
- <h3>Two-beat words</h3><p>In level 4 a gap between the boxes shows the two beats of the word: rab, bit. When the word is finished, each beat is said on its own and then the whole word. Clapping the beats together helps.</p>
+ <h3>Words in beats</h3><p>In levels 4 and 5 gaps between the boxes show the beats of the word: rab, bit. A few words in level 5 have three: la, dy, bug. When the word is finished, each beat is said on its own and then the whole word. Clapping the beats together helps.</p>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
  <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
@@ -230,10 +230,11 @@ const $=i=>document.getElementById(i), V='aeiou', AZ=[...'abcdefghijklmnopqrstuv
 const B3='cat hat dog pig sun bus hen bed map bag cup box fox van fan jam pen jet net pot tap tin bin zip hut bug mug jug tub ant egg ox'.split(' ');
 const B4='frog fish duck milk ship tent lamp sock bell drum moon nest tree star ring flag lock crab leaf boat bird belt doll fork goat book sink corn plug'.split(' ');
 const B5='sheep train snake truck house shark clock spoon grape shirt beach brush globe horse shell cloud snail chair dress stone wheel mouse plant whale teeth crown skate bread broom peach skunk'.split(' ');
-/* two-beat words, split where the beats meet */
+/* longer words, split where the beats meet */
 const SPLIT='rab-bit rock-et bas-ket spi-der kit-ten car-rot can-dle mon-key pen-cil jack-et tur-tle sun-set flow-er par-rot muf-fin win-dow lad-der hel-met don-key buck-et pep-per tea-pot cac-tus cook-ie tur-key pil-low bot-tle liz-ard gar-den pup-pet mit-ten tun-nel cof-fee zip-per wal-let mir-ror wal-nut'.split(' ');
-const B6=SPLIT.map(w=>w.replace('-','')), BEAT=Object.fromEntries(SPLIT.map(w=>[w.replace('-',''),w.split('-')]));
-const BUILT=[...B3,...B4,...B5,...B6], TOP=4, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
+const SPLIT7='chick-en rain-bow pan-cake snow-man pump-kin pen-guin cup-cake pop-corn ham-ster lob-ster la-dy-bug bal-loon roost-er pea-cock dol-phin bath-tub trum-pet sea-gull gi-raffe toast-er rac-coon chee-tah mail-box spar-row lan-tern print-er scoot-er sweat-er cab-bage glass-es os-trich cur-tain com-pass pret-zel chim-ney vol-ca-no'.split(' ');
+const solid=w=>w.replaceAll('-',''), B6=SPLIT.map(solid), B7=SPLIT7.map(solid), BEAT=Object.fromEntries([...SPLIT,...SPLIT7].map(w=>[solid(w),w.split('-')]));
+const BUILT=[...B3,...B4,...B5,...B6,...B7], TOP=5, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
 let WORDS=BUILT; const mine=new Map();      // word -> {photo, sound, at}: the family's own
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const src=w=>mine.has(w)?'/_blob/'+mine.get(w).photo:`img/${w}.jpg`;
@@ -317,11 +318,22 @@ house:'c.h:1 0.ow.:2 c.s:2',mouse:'c.m:1 0.ow.:2 c.s:2',cloud:'c.k:1 c.l:1 0.ow.
 spider:'c.s:1 c.p:1 0.ie.:1 c.d:1 0.er.:2',carrot:'c.k:1 0.a.:1 c.r:2 0.u.:1 c.t:1',parrot:'c.p:1 0.a.:1 c.r:2 0.u.:1 c.t:1',candle:'c.k:1 0.a.:1 c.n:1 c.d:1 0.u.l:2',monkey:'c.m:1 0.u.:1 c.ng:1 c.k:1 0.ee.:2',
 donkey:'c.d:1 0.o.:1 c.ng:1 c.k:1 0.ee.:2',turkey:'c.t:1 0.er.:2 c.k:1 0.ee.:2',pencil:'c.p:1 0.e.:1 c.n:1 c.s:1 0.i.:1 c.l:1',turtle:'c.t:1 0.er.:2 c.t:1 0.u.l:2',bottle:'c.b:1 0.o.:1 c.t:2 0.u.l:2',flower:'c.f:1 c.l:1 0.ow.:2 0.er.:2',
 window:'c.w:1 0.i.:1 c.n:1 c.d:1 0.oa.:2',pillow:'c.p:1 0.i.:1 c.l:2 0.oa.:2',cookie:'c.k:1 0.uu.:2 c.k:1 0.ee.:2',lizard:'c.l:1 0.i.:1 c.z:1 0.er.:2 c.d:1',mirror:'c.m:1 0.i.:1 c.r:2 0.er.:2',walnut:'c.w:1 0.or.:1 c.l:1 c.n:1 0.u.:1 c.t:1',
+giraffe:'c.j:1 0.i.:1 c.r:1 0.a.:1 c.f:2 -:1',penguin:'c.p:1 0.e.:1 c.n:1 c.g:1 c.w:1 0.i.:1 c.n:1',rainbow:'c.r:1 0.ai.:2 c.n:1 c.b:1 0.oa.:2',cupcake:'c.k:1 0.u.:1 c.p:1 c.k:1 0.ai.:1 c.k:1 -:1',pancake:'c.p:1 0.a.:1 c.n:1 c.k:1 0.ai.:1 c.k:1 -:1',
+snowman:'c.s:1 c.n:1 0.oa.:2 c.m:1 0.a.:1 c.n:1',cheetah:'c.ch:2 0.ee.:2 c.t:1 0.u.:2',ladybug:'c.l:1 0.ai.:1 c.d:1 0.ee.:1 c.b:1 0.u.:1 c.g:1',sparrow:'c.s:1 c.p:1 0.a.:1 c.r:2 0.oa.:2',cabbage:'c.k:1 0.a.:1 c.b:2 0.i.:1 c.j:1 -:1',
+toaster:'c.t:1 0.oa.:2 c.s:1 c.t:1 0.er.:2',curtain:'c.k:1 0.er.:2 c.t:1 0.i.:2 c.n:1',mailbox:'c.m:1 0.ai.:2 c.l:1 c.b:1 0.o.:1 c.x:1',compass:'c.k:1 0.u.:1 c.m:1 c.p:1 0.u.:1 c.s:2',chimney:'c.ch:2 0.i.:1 c.m:1 c.n:1 0.ee.:2',
+volcano:'c.v:1 0.o.:1 c.l:1 c.k:1 0.ai.:1 c.n:1 0.oa.:1',sweater:'c.s:1 c.w:1 0.e.:2 c.t:1 0.er.:2',glasses:'c.g:1 c.l:1 0.a.:1 c.s:2 0.e.:1 c.z:1',pretzel:'c.p:1 c.r:1 0.e.:1 c.t:1 c.z:1 0.u.l:2',
 boat:'c.b:1 0.oa.:2 c.t:1',goat:'c.g:1 0.oa.:2 c.t:1',book:'c.b:1 0.uu.:2 c.k:1',sink:'c.s:1 0.i.:1 c.ng:1 c.k:1'};
 /* what the letters of one beat say so far, where the letter rules alone would be wrong */
 const SAYS={spider:{sp:'h.spoon.2',spi:'sp.ie.'},carrot:{car:'k.a.',rot:'r.u.t'},parrot:{par:'p.a.',rot:'r.u.t'},candle:{dl:'d.u.l',dle:'d.u.l'},turtle:{tl:'t.u.l',tle:'t.u.l'},bottle:{tl:'t.u.l',tle:'t.u.l'},
 monkey:{mo:'m.u.',mon:'m.u.ng',key:'k.ee.'},donkey:{don:'d.o.ng',key:'k.ee.'},turkey:{key:'k.ee.'},pencil:{c:'c.s',ci:'s.i.',cil:'s.i.l'},flower:{fl:'h.flag.2',flo:'fl.o.',flow:'fl.ow.'},window:{dow:'d.oa.'},pillow:{low:'l.oa.'},
-cookie:{coo:'k.uu.',cook:'k.uu.k',ie:'0.ee.'},lizard:{a:'0.a.',ar:'0.er.',ard:'0.er.d'},mirror:{mir:'m.i.',ror:'r.er.'},walnut:{wa:'w.or.',wal:'w.or.l'},wallet:{wa:'w.o.',wal:'w.o.l'}};
+cookie:{coo:'k.uu.',cook:'k.uu.k',ie:'0.ee.'},lizard:{a:'0.a.',ar:'0.er.',ard:'0.er.d'},mirror:{mir:'m.i.',ror:'r.er.'},walnut:{wa:'w.or.',wal:'w.or.l'},wallet:{wa:'w.o.',wal:'w.o.l'},
+giraffe:{g:'c.j',gi:'j.i.',raffe:'r.a.f'},pumpkin:{pump:'p.u.mp'},penguin:{gui:'gw.i.',guin:'gw.i.n'},rainbow:{rai:'r.ai.',rain:'r.ai.n',bow:'b.oa.'},cupcake:{cake:'k.ai.k'},pancake:{cake:'k.ai.k'},snowman:{sn:'h.snail.2',sno:'sn.o.',snow:'sn.oa.'},
+hamster:{st:'h.stone.2',ste:'st.e.',ster:'st.er.'},lobster:{st:'h.stone.2',ste:'st.e.',ster:'st.er.'},ostrich:{tr:'h.train.2',tri:'tr.i.',tric:'tr.i.k',trich:'tr.i.ch'},cheetah:{tah:'t.u.'},ladybug:{la:'l.ai.',dy:'d.ee.'},
+rooster:{roost:'r.oo.st'},sparrow:{sp:'h.spoon.2',spa:'sp.a.',spar:'sp.a.',row:'r.oa.'},trumpet:{tr:'h.train.2',tru:'tr.u.',trum:'tr.u.m'},pretzel:{pr:'pr',pre:'pr.e.',pret:'pr.e.t',zel:'z.u.l'},cabbage:{bage:'b.i.j'},
+toaster:{toa:'t.oa.',toas:'t.oa.s',toast:'t.oa.st'},printer:{pr:'pr',pri:'pr.i.',prin:'pr.i.n',print:'pr.i.nt'},curtain:{tai:'t.i.',tain:'t.i.n'},mailbox:{mai:'m.ai.',mail:'m.ai.l'},compass:{co:'k.u.',com:'k.u.m',pas:'p.u.s',pass:'p.u.s'},
+chimney:{ney:'n.ee.'},volcano:{ca:'k.ai.',no:'n.oa.'},sweater:{sw:'sw',swe:'sw.e.',swea:'sw.e.',sweat:'sw.e.t'},glasses:{gl:'h.globe.2',gla:'gl.a.',glas:'gl.a.s',glass:'gl.a.s',es:'0.e.z'},scooter:{sc:'h.skate.2',sco:'sk.o.',scoo:'sk.oo.',scoot:'sk.oo.t'}};
+/* where each beat starts: rab-bit [0,3], la-dy-bug [0,2,4] */
+const startsOf=w=>{let n=0;return (BEAT[w]||[]).map(b=>(n+=b.length)-b.length)};
 const says=(w,s)=>SAYS[w]?.[s]?.split(' ')||phonic(s);
 function parts(w){ if(!PARTS[w]) return units(w).map(u=>({i:u.i,n:u.n,k:one(u)})); let i=0; return PARTS[w].split(' ').map(q=>{const [k,n]=q.split(':');return{i:(i+=+n)-n,n:+n,k}}) }
 const one=u=>u.v?`0.${u.v}.`:`c.${u.c}`;
@@ -352,7 +364,7 @@ function draw(){
 function drawList(){
   if(mode=='cards'){
     const n=slots.indexOf(null);
-    const at=mode=='cards'&&BEAT[word]?.[0].length; $('slots').style.setProperty('--n',slots.length+(at?.6:0)); $('slots').innerHTML=slots.map((c,i)=>`<div class="slot${i==n&&sel<0?' next':''}${i==at?' beat':''}" data-slot="${i}">${c?tile(c,i,'list'):''}</div>`).join('');
+    const at=startsOf(word).slice(1); $('slots').style.setProperty('--n',slots.length+(at.length>1?.9:at.length?.6:0)); $('slots').innerHTML=slots.map((c,i)=>`<div class="slot${i==n&&sel<0?' next':''}${at.includes(i)?' beat':''}" data-slot="${i}">${c?tile(c,i,'list'):''}</div>`).join('');
     $('cards').classList.toggle('won',won); $('won').hidden=!won; if(won){$('won').innerHTML=stars(got);$('won').setAttribute('aria-label',got+' of 3 stars')}
     $('slots').children[asked]?.classList.add('ask'); for(const t of $('tray').children) t.classList.toggle('ask',asked>=0&&t.dataset.c==word[asked]);
   }else{
@@ -386,11 +398,12 @@ const later=()=>{ if(helps) store.again[word]=store.turn+3; else if(won) delete 
 async function sayCard(){
   const full=slots.every(Boolean), w=slots.map(c=>c||' ').join('');
   await ready;
-  const beats=BEAT[word], cut=beats&&beats[0].length;
+  const beats=BEAT[word], from=startsOf(word);
   if(full&&w==word){
     won=true; asked=-1; got=helps?helps>1?1:2:3; store.done[word]=Math.max(store.done[word]||0,got); later(); unlock(); save(); sync(); count(); drawList(); party();
     if(beats){                             // rab, bit, then rabbit
-      const a=says(word,beats[0]); if(!await play([...a,...says(word,beats[1])],{gap:.16,cb:k=>k==0?hop(0,cut):k==a.length?hop(cut,slots.length-cut):0})) return;
+      const said=beats.map(b=>says(word,b)); let k=0; const first=new Map(said.map((a,b)=>[(k+=a.length)-a.length,b]));
+      if(!await play(said.flat(),{gap:.16,cb:k=>{const b=first.get(k); if(b!=null) hop(from[b],beats[b].length)}})) return;
       await wait(180); if(!won) return;
     }
     hop(0,slots.length);
@@ -399,7 +412,7 @@ async function sayCard(){
   }
   const pre=w.trimEnd(), blend=`h.${word}.${pre.length}`;      // the right start of a longer word has its own blended recording
   const say1=(t,beat)=>{ const q=t.trimEnd(); return q&&beat.startsWith(q)?says(word,q):q.split(/ +/).filter(Boolean).flatMap(phonic) };
-  const keys=beats?[...say1(w.slice(0,cut),beats[0]),...say1(w.slice(cut),beats[1])]:word.startsWith(pre)&&idx.clips[blend]?[blend]:w.split(/ +/).filter(Boolean).flatMap(phonic); if(!keys.length) return hush();
+  const keys=beats?beats.flatMap((b,i)=>say1(w.slice(from[i],from[i]+b.length),b)):word.startsWith(pre)&&idx.clips[blend]?[blend]:w.split(/ +/).filter(Boolean).flatMap(phonic); if(!keys.length) return hush();
   hop(0,slots.length); const ok=await play(keys,{gap:w.trim().includes(' ')?.12:beats?.05:-.02});
   if(ok&&full){ const me=turn; await wait(650); if(me!=turn) return; const p=$('photo');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint'); play(['w.'+word]) }
 }
