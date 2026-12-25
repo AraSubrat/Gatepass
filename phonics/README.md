@@ -2,7 +2,8 @@
 
 A phonics game for a young child on an iPad. It is separate from the Gatepass app and shares no code with it.
 
-- **Picture words**: 32 photos. Each letter placed is read together with the ones before it (c, ca, cat).
+- **Picture words**: 61 photos in two levels, 3-letter and 4-letter words. Letters are dragged. Each letter placed is read together with the ones before it (c, ca, cat).
+- **Levels, stars, stickers**: 15 finished words open the next level. No Help earns 3 stars. Words that needed Help come back. Progress is kept in `localStorage` and in the artifact's `db` as `progress-1`.
 - **Letter play**: up to eight letters in any order, read as they are spelled.
 - **Your own words**: under the ? button. Photos go to the artifact's `assets` store, words and recordings to its `db` under the viewer's private `data/users/<id>`. This part works only on the published claude.ai page, not when served locally.
 
@@ -12,6 +13,7 @@ Run it: `cd phonics && python3 -m http.server 8000`, then open `http://localhost
 
 - `index.html`: the whole app, with no build step.
 - `snd/*.mp3`: many short clips joined end to end, one file per starting sound. `snd/index.json` maps a clip key to `[file, byte offset, byte length]`.
-  Keys: `k.a.t` = k+a+t, `k.a.` = "ka", `0.a.t` = "at", `c.k` = "kuh", `w.cat` = whole word, `p.well` = praise.
+  Keys: `k.a.t` = k+a+t, `k.a.` = "ka", `0.a.t` = "at", `c.k` = "kuh", `w.cat` = whole word, `p.well` = praise, `h.frog.3` = the blended start "fro" of a longer word.
+  To add a level: add its words to a `B…` list and raise `TOP` in `index.html`, add photos and `w.` clips, `h.` clips where the start is a blend, and a `PARTS` entry for spellings the letter rules miss.
 - `img/`, `credits.json`: photos from Open Images (CC BY 2.0) and their authors.
 - `tools/`: the scripts that made the sounds (Kokoro voice, Apache 2.0) and picked the photos. They hold hard-coded scratch paths and are kept for reference.

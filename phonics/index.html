@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Phonics letter box</title>
-<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
+<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. Three-letter and four-letter levels on a map, with stars and a sticker book. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -83,11 +83,33 @@ dialog h3{margin:18px 0 2px;font-size:18px}
 dialog p,dialog li{margin:4px 0;max-width:66ch}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .top .round{background:var(--sun)}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
 #grid button{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;padding:0;background:#eee}
 #grid img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-#grid .star{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center}
-#grid .star svg{width:22px;height:22px}
+#grid{display:block}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:18px 14px}
+#grid h3{margin:18px 0 10px}#grid h3:first-child{margin-top:0}
+#grid button{overflow:visible;background:none;aspect-ratio:auto;display:grid;gap:4px;justify-items:center;align-content:start}
+#grid img{aspect-ratio:1;height:auto;border-radius:18px;background:#eee}
+#grid button:not(.got) img{opacity:.42;filter:grayscale(.8)}
+#grid .got img{border:6px solid #fff;box-shadow:0 3px 9px #33184a66;transform:rotate(-2.5deg)}
+#grid .got:nth-child(3n) img{transform:rotate(3deg)}#grid .got:nth-child(3n+1) img{transform:rotate(1deg)}
+.stars{display:flex;gap:2px;justify-content:center;height:24px}
+.stars svg,#won svg{fill:#ddd5e6;stroke:none;width:24px;height:24px}.stars .on,#won .on{fill:#f5a800}
+#won{position:absolute;left:14px;bottom:14px;display:flex;gap:4px;background:#fff;border-radius:99px;padding:8px 16px;box-shadow:0 3px 0 #0003}
+#won svg{width:min(52px,7vw);height:min(52px,7vw)}#won .on{animation:pop .5s backwards}#won .on:nth-child(2){animation-delay:.18s}#won .on:nth-child(3){animation-delay:.36s}
+.slot.ask{animation:ask 1s infinite}.tray .tile.ask{animation:pulse 1s infinite;box-shadow:0 5px 0 #a3520a,0 0 0 6px var(--ink)}
+#map{position:relative;aspect-ratio:16/8;background:#fff5d3;border-radius:24px}
+#map>svg{position:absolute;inset:0;width:100%;height:100%;stroke:#e0a83a;stroke-width:12;stroke-dasharray:2 22}
+.stop{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-42px);display:grid;justify-items:center;line-height:1.25;padding:0;width:120px}
+.stop i{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:700 44px/1 Andika,sans-serif;background:#e4dcea;color:#6d5a80;margin-bottom:5px}
+.stop i svg{width:40px;height:40px}
+.stop.open i{background:var(--tray);color:var(--ink);box-shadow:0 6px 0 #a3520a}
+.stop.here i{background:var(--ink);color:#fff;box-shadow:0 6px 0 #150524}
+.stop.fresh i{animation:pulse 1s infinite}
+.stop b{font-size:17px}.stop span{font-size:15px}.stop b,.stop span{background:#fff5d3;padding:0 6px;border-radius:6px}
+#trail{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 6px}
+#trail i{width:28px;height:28px;border-radius:50%;background:#e4dcea}#trail i.on{background:var(--leaf)}
+#toGo{text-align:center;margin:auto;font-weight:700}
 #mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:10px 0}
 #mine button{border-radius:18px;overflow:hidden;padding:0;background:#f3eef8;font-weight:700;display:grid;grid-template-rows:96px auto;align-items:center}
 #mine img{width:100%;height:96px;object-fit:cover;pointer-events:none}
@@ -109,8 +131,11 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #fMsg,#mineMsg{min-height:1.5em;font-weight:700}
 #credits{font-size:14px;padding-left:20px}
 #reset{min-height:44px;padding:0 18px;border-radius:99px;background:var(--sun);font-weight:700;margin-top:8px}
+#reset.del{background:var(--con);color:#fff}
 .bit{position:fixed;z-index:8;pointer-events:none;width:16px;height:16px;border-radius:4px;animation:fly 1.1s ease-out forwards}
 @keyframes wig{20%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}80%{transform:rotate(-1.5deg)}}
+@keyframes pop{0%{transform:scale(0) rotate(-60deg)}70%{transform:scale(1.25)}}
+@keyframes ask{50%{box-shadow:inset 0 6px 0 #c48a08,0 0 0 8px var(--ink)}}
 @keyframes hop{40%{transform:translateY(-14%) scale(1.06)}}
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
@@ -123,6 +148,11 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
  footer{grid-template-columns:minmax(0,1fr);justify-items:center}
 }
 @media(max-width:620px){form{grid-template-columns:minmax(0,1fr)}h1{display:none}header .side{flex:none}header{justify-content:space-between;padding-inline:10px}nav button{padding:0 13px}.act{padding:0 14px 0 10px;min-height:48px}.act svg{width:24px;height:24px}.tray{gap:7px}.tray .tile,.tray.all .tile{font-size:min(8vw,34px);border-radius:12px}}
+@media(max-width:700px){
+ #map{aspect-ratio:auto;display:grid;gap:10px;padding:14px}#map>svg{display:none}
+ .stop{position:static;transform:none;width:100%;grid-template-columns:60px auto 1fr;gap:0 12px;align-items:center;justify-items:start}
+ .stop i{width:56px;height:56px;font-size:30px;margin:0 0 6px}.stop i svg{width:28px;height:28px}
+}
 @media(max-width:360px){.act span{display:none}.act{padding:0 14px}}
 </style></head><body>
 
@@ -134,15 +164,19 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 
 <main>
  <section id="cards">
-  <button id="photo" aria-label="Hear the word"><img alt=""><span class="round"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></span></button>
+  <button id="photo" aria-label="Hear the word"><img alt=""><span id="won" role="img" hidden></span><span class="round"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></span></button>
   <div class="work">
    <div id="slots"></div>
    <div class="acts">
     <button class="act" data-do="slow"><svg viewBox="0 0 24 24"><path d="M3 18h15c2 0 3-1.500 3-4V9M21 9l1-3M21 9l-2.500-2.500"/><circle cx="10" cy="12" r="6"/><path d="M10 12a2 2 0 1 0 2 2"/></svg><span>Slowly</span></button>
     <button class="act" data-do="clear"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.400M5 4v4h4"/></svg><span>Again</span></button>
+    <button class="act" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15c-2-1.500-3-3.300-3-5.500a6.500 6.500 0 0 1 13 0c0 2.200-1 4-3 5.500z"/></svg><span>Help</span></button>
     <button class="act go" id="next"><span>Next</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
    </div>
-   <button class="act" id="pics"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.500" height="7.500" rx="1.500"/><rect x="13.500" y="3" width="7.500" height="7.500" rx="1.500"/><rect x="3" y="13.500" width="7.500" height="7.500" rx="1.500"/><rect x="13.500" y="13.500" width="7.500" height="7.500" rx="1.500"/></svg><span id="count">All pictures</span></button>
+   <div class="acts">
+    <button class="act" id="toMap"><svg viewBox="0 0 24 24"><path d="M4 20c0-5 7-3 7-8S6 9 6 5M20 4v9M20 4l-6 2.500L20 9"/></svg><span id="count">Map</span></button>
+    <button class="act" id="pics"><svg viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7zM13 20c0-5 2-7 7-7"/></svg><span>Stickers</span></button>
+   </div>
   </div>
  </section>
  <section id="sand" hidden>
@@ -161,14 +195,16 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 
 <dialog id="wake"><button id="wakeGo"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>Tap to play</button></dialog>
 
-<dialog id="dPics"><div><div class="top"><h2>Pick a picture</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
+<dialog id="dPics"><div><div class="top"><h2>Sticker book</h2><strong id="total"></strong><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
+<dialog id="dMap"><div><div class="top"><h2 id="mapTitle">Map</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="map"></div><div id="trail"></div><p id="toGo"></p></div></dialog>
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in Picture words. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
+ <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Until that level is open or built, they play in the level your child is on, so a name is never locked away. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
  <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
+ <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words and level 2 has 4-letter words. Finishing 15 words opens the next level. Longer levels are still to come. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
  <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
- <h3>Start over</h3><p>Finished pictures get a tick on this iPad.</p><button id="reset">Clear the ticks</button>
+ <h3>Start over</h3><p>This clears every star and sticker and closes the levels again. Your own photos and words stay.</p><button id="reset">Clear stars and stickers</button>
  <h3>Photo credits</h3><p>Photos from Flickr, by way of Open Images, cropped to fit. All are under the <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> licence. The voice is Kokoro, an open computer voice.</p><ul id="credits"></ul>
 </div></dialog>
 
@@ -188,14 +224,21 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <script>
 {
 const $=i=>document.getElementById(i), V='aeiou', AZ=[...'abcdefghijklmnopqrstuvwxyz'];
-const BUILT='cat hat dog pig sun bus hen bed map bag cup box fox van fan jam pen jet net pot tap tin bin zip hut bug mug jug tub ant egg ox'.split(' ');
+const B3='cat hat dog pig sun bus hen bed map bag cup box fox van fan jam pen jet net pot tap tin bin zip hut bug mug jug tub ant egg ox'.split(' ');
+const B4='frog fish duck milk ship tent lamp sock bell drum moon nest tree star ring flag lock crab leaf boat bird belt doll fork goat book sink corn plug'.split(' ');
+const BUILT=[...B3,...B4], TOP=2, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
 let WORDS=BUILT; const mine=new Map();      // word -> {photo, sound, at}: the family's own
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const src=w=>mine.has(w)?'/_blob/'+mine.get(w).photo:`img/${w}.jpg`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let store={}; try{store=JSON.parse(localStorage.phonics||'{}')}catch{}
 const save=()=>{try{localStorage.phonics=JSON.stringify(store)}catch{}};
-store.done??={};
+store.done??={}; store.open??={}; store.again??={}; store.turn??=0; store.lv??=1;      // done: word -> best stars; again: word -> turn it comes back
+const lvOf=w=>Math.min(5,Math.max(1,w.length-2)), isOpen=l=>l==1||l<=TOP&&!!store.open[l];
+const inLevel=l=>WORDS.filter(w=>lvOf(w)==l||mine.has(w)&&!isOpen(lvOf(w)));
+const finished=l=>inLevel(l).filter(w=>store.done[w]).length;
+let fresh=0;                                      // a level just opened and not yet shown
+const unlock=()=>{const n=store.lv+1;if(n<=TOP&&!isOpen(n)&&finished(store.lv)>=NEED){store.open[n]=1;fresh=n;save();sync()}};
 
 /* ---------- sound ---------- */
 let ctx, idx, live=[], turn=0; const packs={}, clips={};
@@ -214,7 +257,8 @@ async function awake(){
 }
 const askTap=()=>{ if(!$('wake').open&&!document.querySelector('dialog[open]')) $('wake').showModal() };
 $('wake').addEventListener('cancel',e=>e.preventDefault());
-$('wakeGo').onclick=()=>{ wake(); $('wake').close(); list().some(Boolean)?say():mode=='cards'&&play(['p.make','w.'+word],{gap:.04}) };
+const begin=()=>{ if(!$('wake').open) return; wake(); $('wake').close(); list().some(Boolean)?say():mode=='cards'&&play(['p.make','w.'+word],{gap:.04}) };
+$('wakeGo').onclick=begin; $('wakeGo').addEventListener('touchend',e=>{e.preventDefault();begin()});      // the touch itself, as a browser can skip the click after a drag
 document.addEventListener('visibilitychange',()=>{ if(ctx) (document.hidden?ctx.suspend():ctx.resume()).catch(()=>{}) });
 for(const e of ['pointerup','touchend','click','keydown']) addEventListener(e,wake,true);
 async function clip(k){
@@ -258,6 +302,9 @@ function units(s){
     const c=s[i]; u.push(V.includes(c)?{v:c,i,n:1}:{c:c=='c'||c=='q'?'k':c,i,n:1}); i++;
   } return u;
 }
+/* words whose letters do not follow the rules above: sound and how many letters it covers */
+const PARTS={boat:'c.b:1 0.oa.:2 c.t:1',goat:'c.g:1 0.oa.:2 c.t:1',book:'c.b:1 0.uu.:2 c.k:1',sink:'c.s:1 0.i.:1 c.ng:1 c.k:1'};
+function parts(w){ if(!PARTS[w]) return units(w).map(u=>({i:u.i,n:u.n,k:one(u)})); let i=0; return PARTS[w].split(' ').map(q=>{const [k,n]=q.split(':');return{i:(i+=+n)-n,n:+n,k}}) }
 const one=u=>u.v?`0.${u.v}.`:`c.${u.c}`;
 function phonic(s){            // "catsun" -> [k.a.t, s.u.n]
   const u=units(s),out=[]; let used=-1;
@@ -271,7 +318,7 @@ function phonic(s){            // "catsun" -> [k.a.t, s.u.n]
 }
 
 /* ---------- state ---------- */
-let mode='cards', word='cat', slots=[], line=[], sel=-1, all=false, won=false, few=[];
+let mode='cards', word='cat', slots=[], line=[], sel=-1, all=false, won=false, few=[], helps=0, asked=-1, got=0;
 const list=()=>mode=='cards'?slots:line, box=()=>mode=='cards'?$('slots'):$('line');
 const tile=(c,i,where)=>`<button class="tile${V.includes(c)?' v':''}${where!='tray'&&i==sel?' sel':''}" data-c="${c}" data-i="${i}" data-w="${where}"><b>${c}</b></button>`;
 function draw(){
@@ -287,7 +334,8 @@ function drawList(){
   if(mode=='cards'){
     const n=slots.indexOf(null);
     $('slots').style.setProperty('--n',slots.length); $('slots').innerHTML=slots.map((c,i)=>`<div class="slot${i==n&&sel<0?' next':''}" data-slot="${i}">${c?tile(c,i,'list'):''}</div>`).join('');
-    $('cards').classList.toggle('won',won);
+    $('cards').classList.toggle('won',won); $('won').hidden=!won; if(won){$('won').innerHTML=stars(got);$('won').setAttribute('aria-label',got+' of 3 stars')}
+    $('slots').children[asked]?.classList.add('ask'); for(const t of $('tray').children) t.classList.toggle('ask',asked>=0&&t.dataset.c==word[asked]);
   }else{
     const w=line.join(''), pic=WORDS.includes(w);
     $('line').style.setProperty('--n',Math.max(4,line.length)); $('line').innerHTML=line.map((c,i)=>tile(c,i,'list')).join('');
@@ -296,6 +344,8 @@ function drawList(){
     $('board').classList.toggle('pic',pic); $('board').classList.toggle('real',!!idx&&!!(idx.clips['w.'+w]||mine.has(w)));
   }
 }
+const STAR='<path d="M12 2l3 6.600 7.200.8-5.400 4.800 1.500 7.100L12 17.700 5.700 21.300l1.500-7.100L1.800 9.400 9 8.600z"/>';
+const stars=n=>[1,2,3].map(k=>`<svg viewBox="0 0 24 24"${k<=n?' class="on"':''}>${STAR}</svg>`).join('');
 const hop=(i,n=1)=>{for(let k=i;k<i+n;k++){const t=box().querySelector(`.tile[data-i="${k}"]`);if(t){t.classList.remove('say');void t.offsetWidth;t.classList.add('say')}}};
 
 /* ---------- picture words ---------- */
@@ -304,23 +354,57 @@ function deal(){
   few=[...need,...pick([...V],2),...pick([...'bcdfghjlmnprstvwz'],Math.max(2,6-need.length))].sort(()=>Math.random()-.5);
 }
 function card(w,talk=true,m='cards'){
-  word=w; store.at=w; save(); slots=[...w].map(()=>null); sel=-1; won=false; deal(); mode=m;
+  word=w; store.at=w; save(); slots=[...w].map(()=>null); sel=-1; won=false; helps=0; asked=-1; deal(); mode=m; if(talk){ store.turn++; if(store.again[w]<=store.turn) store.again[w]=store.turn+4 } save();
   const im=$('photo').querySelector('img'); im.src=src(w); im.className=mine.has(w)?'own':''; im.alt='Picture to spell';
   count(); draw(); if(talk) play(['p.make','w.'+w],{gap:.04});
   new Image().src=src(nextWord());
 }
-const nextWord=()=>{const i=WORDS.indexOf(word);for(let k=1;k<=WORDS.length;k++){const w=WORDS[(i+k)%WORDS.length];if(!store.done[w])return w}return WORDS[(i+1)%WORDS.length]};
-const count=()=>{const n=WORDS.filter(w=>store.done[w]).length;$('count').textContent=n?`All pictures, ${n} of ${WORDS.length} done`:'All pictures'};
+const nextWord=()=>{                    // a tricky word whose turn has come, else the next unfinished one
+  const L=inLevel(store.lv), due=L.find(w=>w!=word&&store.again[w]<=store.turn+1); if(due) return due;
+  const i=L.indexOf(word);for(let k=1;k<=L.length;k++){const w=L[(i+k)%L.length];if(!store.done[w])return w}return L[(i+1)%L.length]};
+const count=()=>{$('count').textContent=`Map: level ${store.lv}`};
+const later=()=>{ if(helps) store.again[word]=store.turn+3; else if(won) delete store.again[word] };
 async function sayCard(){
   const full=slots.every(Boolean), w=slots.map(c=>c||' ').join('');
   await ready;
   if(full&&w==word){
-    won=true; store.done[word]=1; save(); count(); drawList(); hop(0,slots.length); party();
-    if(await play(['w.'+word])){ await wait(250); if(won) play([['p.well','p.yes','p.did','p.great','p.wow'][Math.random()*5|0]]) } return;
+    won=true; asked=-1; got=helps?helps>1?1:2:3; store.done[word]=Math.max(store.done[word]||0,got); later(); unlock(); save(); sync(); count(); drawList(); hop(0,slots.length); party();
+    if(await play(['w.'+word])){ await wait(250); if(won) await play([['p.well','p.yes','p.did','p.great','p.wow'][Math.random()*5|0]]) }
+    if(won&&mode=='cards'&&!document.querySelector('dialog[open]')) celebrate(); return;
   }
-  const keys=w.split(/ +/).filter(Boolean).flatMap(phonic); if(!keys.length) return hush();
+  const pre=w.trimEnd(), blend=`h.${word}.${pre.length}`;      // the right start of a longer word has its own blended recording
+  const keys=word.startsWith(pre)&&idx.clips[blend]?[blend]:w.split(/ +/).filter(Boolean).flatMap(phonic); if(!keys.length) return hush();
   hop(0,slots.length); const ok=await play(keys,{gap:w.trim().includes(' ')?.12:-.02});
   if(ok&&full){ const me=turn; await wait(650); if(me!=turn) return; const p=$('photo');p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint'); play(['w.'+word]) }
+}
+function help(){                        // say the next sound and show where it goes and which letter makes it
+  if(won) return; const i=slots.findIndex((c,k)=>c!=word[k]); if(i<0) return;
+  if(asked!=i) helps++; asked=i; drawList(); const p=parts(word).find(q=>i>=q.i&&i<q.i+q.n); play([p.k]);
+}
+$('hint').onclick=()=>ready.then(help);
+
+/* ---------- map and stickers ---------- */
+const STOPS=[[11,66],[27,28],[43,66],[59,28],[75,66],[89,28]], NAMES=['3 letters','4 letters','5 letters','6 letters','7 letters','Spelling bee'];
+const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', CROWN='<svg viewBox="0 0 24 24"><path d="M4 18h16l1-11-5 4-4-6-4 6-5-4z"/></svg>';
+function openMap(now=0){
+  hush(); $('mapTitle').textContent=now?`Level ${now} is open!`:'Map';
+  $('map').innerHTML=`<svg viewBox="0 0 100 50" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke" points="${STOPS.map(([x,y])=>x+','+y/2).join(' ')}"/></svg>`+NAMES.map((n,k)=>{
+    const l=k+1, o=isOpen(l), sub=o?`${finished(l)} of ${inLevel(l).length}`:l<=TOP?'Locked':'Coming soon';
+    return `<button class="stop${o?' open':''}${l==store.lv?' here':''}${l==now?' fresh':''}" data-lv="${l}" style="--x:${STOPS[k][0]}%;--y:${STOPS[k][1]}%" aria-label="Level ${l}, ${n}, ${sub}"><i>${o?l:l==6?CROWN:l<=TOP?LOCK:l}</i><b>${n}</b><span>${sub}</span></button>`}).join('');
+  const f=finished(store.lv), more=store.lv<TOP&&!isOpen(store.lv+1);
+  $('trail').hidden=$('toGo').hidden=!more; if(more){ $('trail').innerHTML=Array.from({length:NEED},(_,k)=>`<i${k<f?' class="on"':''}></i>`).join(''); $('toGo').textContent=`${NEED-f} more to open level ${store.lv+1}` }
+  if(!$('dMap').open) $('dMap').showModal();
+}
+function celebrate(){ if(!fresh) return false; const l=fresh; fresh=0; openMap(l); play(['p.level']); return true }
+$('toMap').onclick=()=>celebrate()||openMap();
+$('map').onclick=e=>{ const b=e.target.closest('.stop'); if(!b) return; const l=+b.dataset.lv; if(!isOpen(l)) return nudge(b.querySelector('i'));
+  $('dMap').close(); if(l!=store.lv){ store.lv=l; card(nextWord()) } };
+function openBook(){
+  hush(); const seen=new Set(); let h=''; $('total').textContent=WORDS.reduce((a,w)=>a+(store.done[w]||0),0)+' stars';
+  for(let l=1;l<=TOP;l++){ if(!isOpen(l)) continue; const L=inLevel(l).filter(w=>!seen.has(w)); L.forEach(w=>seen.add(w));
+    h+=`<h3>Level ${l}: ${L.filter(w=>store.done[w]).length} of ${L.length} stickers</h3><div class="sheet">`+L.map(w=>{const n=store.done[w]||0;
+      return `<button data-word="${w}" data-lv="${l}" class="${n?'got':''}" aria-label="${w}, ${n} stars"><img src="${esc(src(w))}" class="${mine.has(w)?'own':''}" alt="" loading="lazy"><span class="stars">${n?stars(n):''}</span></button>`}).join('')+'</div>' }
+  $('grid').innerHTML=h; $('dPics').showModal();
 }
 function party(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -341,14 +425,16 @@ async function sayLine(){
 }
 const say=()=>mode=='cards'?sayCard():sayLine();
 async function slow(){
-  await ready; const s=list().map(c=>c||' ').join(''); if(!s.trim()) return mode=='cards'?play(['p.make','w.'+word],{gap:.04}):0;
+  await ready; const s=list().map(c=>c||' ').join('').trimEnd(); if(!s.trim()) return mode=='cards'?play(['p.make','w.'+word],{gap:.04}):0;
   const us=[]; let o=0; for(const part of s.split(' ')){for(const u of units(part))us.push({...u,i:u.i+o});o+=part.length+1}
-  if(await play(us.map(one),{gap:.28,cb:k=>hop(us[k].i,us[k].n)})){ await wait(150); if(!won) say(); else play(['w.'+word]) }
+  const ps=mode=='cards'&&word.startsWith(s)?parts(word).filter(p=>p.i<s.length):[], end=ps.at(-1);
+  if(end&&end.i+end.n==s.length){ us.length=0; us.push(...ps) }          // the word's own sounds, once whole ones are placed
+  if(await play(us.map(u=>u.k||one(u)),{gap:.28,cb:k=>hop(us[k].i,us[k].n)})){ await wait(150); if(!won) say(); else play(['w.'+word]) }
 }
 
 /* ---------- placing letters ---------- */
 function put(c,at,from=-1){           // at: slot or insert position; from: tile being moved
-  won=false;
+  won=false; asked=-1;
   if(mode=='cards'){
     if(at<0) return; const old=slots[at]; slots[at]=c; if(from>=0&&from!=at) slots[from]=old;
   }else{
@@ -365,7 +451,7 @@ function tapTray(c){
 function tapPlaced(i){
   sel=sel==i?-1:i; drawList(); hop(i); play([one(units(list()[i])[0])]);
 }
-function remove(i){ won=false; if(mode=='cards')slots[i]=null; else line.splice(i,1); sel=-1; drawList(); hush() }
+function remove(i){ won=false; asked=-1; if(mode=='cards')slots[i]=null; else line.splice(i,1); sel=-1; drawList(); hush() }
 
 let drag=null;
 addEventListener('pointerdown',e=>{
@@ -406,23 +492,35 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- buttons ---------- */
-const act={ say, slow, clear(){won=false;sel=-1;if(mode=='cards')slots=slots.map(()=>null);else line=[];drawList();hush();if(mode=='cards')play(['w.'+word])},
+const act={ say, slow, clear(){later();won=false;helps=0;asked=-1;sel=-1;if(mode=='cards')slots=slots.map(()=>null);else line=[];drawList();hush();if(mode=='cards')play(['w.'+word])},
   back(){const l=list();let i=sel;if(i<0){i=l.length-1;while(i>=0&&!l[i])i--}if(i<0)return;remove(i);if(mode!='cards')sayLine()} };
 document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act[b.dataset.do]());
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-for(const d of [$('dPics'),$('dHelp')])d.addEventListener('click',e=>e.target==d&&d.close());
+for(const d of [$('dPics'),$('dHelp'),$('dMap')])d.addEventListener('click',e=>e.target==d&&d.close());
 $('photo').onclick=()=>play(['w.'+word]);
-$('next').onclick=()=>card(nextWord());
+$('next').onclick=()=>{ if(!won) later(); celebrate()||card(nextWord()) };
 $('more').onclick=()=>{all=!all;draw()};
 $('tCards').onclick=()=>{mode='cards';sel=-1;hush();draw()}; $('tSand').onclick=()=>{mode='sand';sel=-1;hush();draw()};
-$('pics').onclick=()=>{hush();$('grid').innerHTML=WORDS.map(w=>`<button data-word="${w}" aria-label="${w}"><img src="${esc(src(w))}" class="${mine.has(w)?'own':''}" alt="" loading="lazy">${store.done[w]?'<span class="star"><svg viewBox="0 0 24 24"><path d="M5 12.500l5 5L19 7"/></svg></span>':''}</button>`).join('');$('dPics').showModal()};
-$('grid').onclick=e=>{const b=e.target.closest('[data-word]');if(b){$('dPics').close();card(b.dataset.word)}};
-$('help').onclick=()=>{hush();drawMine();$('dHelp').showModal()};
-$('reset').onclick=()=>{store.done={};save();count();$('reset').textContent='Ticks cleared'};
+$('pics').onclick=openBook;
+$('grid').onclick=e=>{const b=e.target.closest('[data-word]');if(b){$('dPics').close();store.lv=+b.dataset.lv;card(b.dataset.word)}};
+$('help').onclick=()=>{hush();drawMine();drawOpen();const b=$('reset');b.classList.remove('del');b.textContent='Clear stars and stickers';$('dHelp').showModal()};
+const drawOpen=()=>{$('openUp').textContent=isOpen(2)?'Level 2 is open':'Open level 2 now';$('openUp').disabled=isOpen(2)};
+$('openUp').onclick=()=>{store.open[2]=1;save();sync();drawOpen()};
+$('reset').onclick=()=>{ const b=$('reset'); if(!b.classList.contains('del')){b.classList.add('del');b.textContent='Tap again to clear them all';return}
+  b.classList.remove('del'); Object.assign(store,{done:{},open:{},again:{},turn:0,lv:1,reset:Date.now()}); fresh=0; save(); sync(); drawOpen(); card(inLevel(1)[0],false,mode); b.textContent='Stars and stickers cleared' };
 fetch('credits.json').then(r=>r.json()).then(j=>{for(const w of BUILT){const m=j[w];if(!m)continue;const li=document.createElement('li'),a=document.createElement('a');a.href=m[2];a.textContent=m[1]||w;li.append(w+': ',a,' by '+m[0]);$('credits').append(li)}}).catch(()=>{});
 
 /* ---------- your own words ---------- */
 let col=null, assets=null, state='wait', wanted=null;      // state: wait | ok | off
+const PROG='progress-1'; let syncT=0;
+const sync=()=>{ clearTimeout(syncT); syncT=setTimeout(()=>{ if(state=='ok') col.doc(PROG).set({done:store.done,open:store.open,reset:store.reset||0}).catch(()=>{}) },1200) };
+function merge(m){                        // the newest "clear" wins; otherwise keep the best of both
+  const ok=o=>Object.fromEntries(Object.entries(o||{}).filter(([w,n])=>/^[a-z]{2,8}$/.test(w)&&n>=1&&n<=3)), key=()=>JSON.stringify([Object.entries(store.done).sort(),Object.keys(store.open).sort(),store.reset||0]);
+  const far=ok(m?.done), a=m?.reset||0, b=store.reset||0;
+  if(a>b){ store.done=far; store.open={...m.open}; store.reset=a; store.again={}; if(!isOpen(store.lv)) store.lv=1 }
+  else if(a==b&&m){ for(const w in far) store.done[w]=Math.max(store.done[w]||0,far[w]); Object.assign(store.open,m.open) }
+  save(); const same=m&&key()==JSON.stringify([Object.entries(far).sort(),Object.keys(m.open||{}).sort(),a]); if(!same&&(m||Object.keys(store.done).length)) sync();
+}
 const say2=t=>{$('mineMsg').textContent=t};
 function drawMine(){
   $('mine').innerHTML=(state=='ok'?'<button class="add" data-add>Add a word</button>':'')+[...mine].map(([w,m])=>`<button data-own="${w}"><img src="${esc(src(w))}" alt="" loading="lazy"><span>${w}</span></button>`).join('');
@@ -437,11 +535,12 @@ $('mine').onclick=e=>{const b=e.target.closest('button');if(b)openForm(b.dataset
   const late=setTimeout(()=>say2('Your words cannot be reached yet. Check the internet connection.'),10000);
   col.onSnapshot(q=>{
     if(!q.metadata.fromCache){clearTimeout(late);say2('');if(state!='ok'){state='ok';restore(true)}}
+    if(!q.metadata.fromCache) merge(q.docs.find(d=>d.id==PROG)?.data());
     const was=mine.get(word)?.at;
     mine.clear(); for(const d of q.docs){const m=d.data();if(/^[a-z]{2,8}$/.test(d.id)&&m?.photo)mine.set(d.id,m)}
     WORDS=[...mine.keys(),...BUILT.filter(w=>!mine.has(w))];
     const idle=mode=='cards'&&!slots.some(Boolean);
-    if(!WORDS.includes(word)) card(BUILT[0],false,mode);
+    if(!WORDS.includes(word)) card(inLevel(store.lv)[0],false,mode);
     else if(wanted&&mine.has(wanted)&&idle){const w=wanted;wanted=null;card(w,false)}
     else if(was!=mine.get(word)?.at){const im=$('photo').querySelector('img');im.src=src(word);im.className=mine.has(word)?'own':''}
     count(); drawMine();
@@ -537,7 +636,7 @@ $('fDel').onclick=async()=>{
 
 /* ---------- start ---------- */
 const boot=d=>{
-  const at=d?.word||store.at; if(at&&!WORDS.includes(at)) wanted=at;
+  const at=d?.word||store.at; if(at&&!WORDS.includes(at)) wanted=at; if(!isOpen(store.lv)) store.lv=1; unlock();
   card(WORDS.includes(d?.word||store.at)?(d?.word||store.at):'cat',false);
   if(d?.slots?.length==slots.length) slots=d.slots; if(d?.line) line=d.line; if(d?.mode) mode=d.mode; draw(); askTap();
 };
