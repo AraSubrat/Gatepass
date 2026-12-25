@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Phonics letter box</title>
-<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags or taps letters into the boxes, and hears the blended sound after every letter. A second mode is a free letter sandbox that reads any sequence of letters aloud. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
+<meta name="claude:search" content="A phonics game for young children on an iPad. A child sees a photo, such as a cat, drags letters into the boxes, and hears the blended sound after every letter. A second mode is a free letter sandbox where tapped letters are read aloud in any order. Parents can add their own photos and words, with a recording of their own voice. Bright yellow and orange, with red consonant and blue vowel tiles like a Montessori moveable alphabet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -43,6 +43,7 @@ main{display:grid;padding:4px 16px 14px;gap:16px}
 .slot .tile,#line .tile{width:100%;height:100%;font-size:calc(var(--s)*.82);border-radius:22px}
 .tile.sel{box-shadow:0 6px 0 #b9b2c4,0 0 0 6px var(--ink)}
 .tile.say{animation:hop .32s}
+.tile.nudge{animation:wig .4s}
 .tile.drag{position:fixed;z-index:9;pointer-events:none;margin:0;transform:translate(-50%,-62%) scale(1.12) rotate(-3deg);box-shadow:0 18px 18px #0003}
 .tile.ghost{opacity:.25}
 .won .slot .tile{background:var(--leaf);color:#fff;box-shadow:0 6px 0 #0d5a2d}
@@ -163,9 +164,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <dialog id="dPics"><div><div class="top"><h2>Pick a picture</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in Picture words. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
- <h3>Picture words</h3><p>Tap the photo to hear the word. Tap or drag a letter into a box. A dragged letter says its own sound as it is picked up, and once it lands the letters so far are read together: c, then ca, then cat. To swap a letter, drag a new one on top, or tap the letter and then tap its replacement. Drag a letter out of its box to remove it.</p>
+ <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
- <h3>Letter play</h3><p>Up to eight letters in any order. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
+ <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
  <h3>Start over</h3><p>Finished pictures get a tick on this iPad.</p><button id="reset">Clear the ticks</button>
  <h3>Photo credits</h3><p>Photos from Flickr, by way of Open Images, cropped to fit. All are under the <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> licence. The voice is Kokoro, an open computer voice.</p><ul id="credits"></ul>
@@ -229,8 +230,8 @@ const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
 const whole=w=>mine.get(w)?.sound?[`my.${w}.${mine.get(w).at}`]:idx.clips['w.'+w]?['w.'+w]:phonic(w);
 function hush(){turn++;for(const n of live)try{n.stop()}catch{}live=[]}
 /* play keys back to back; {gap} seconds between; cb(i) as each starts. Resolves true if not interrupted */
-async function play(keys,{gap=-.02,cb,soft}={}){
-  hush(); const me=turn; if(!await awake()){ if(!soft&&me==turn) askTap(); return false }
+async function play(keys,{gap=-.02,cb}={}){
+  hush(); const me=turn; if(!await awake()){ if(me==turn) askTap(); return false }
   let cs; try{await ready; keys=keys.flatMap(k=>k.startsWith('w.')?whole(k.slice(2)):[k]); cs=await Promise.all(keys.map(clip))}catch{return false}
   if(me!=turn) return false;
   let t=ctx.currentTime+.02;
@@ -374,29 +375,30 @@ addEventListener('pointerdown',e=>{
 });
 addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!=drag.id) return;
-  if(!drag.g){ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
+  if(!drag.g){ if(mode!='cards'||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
     const r=drag.t.getBoundingClientRect(), g=drag.g=drag.t.cloneNode(true); g.classList.add('drag'); g.removeAttribute('data-w');
     g.style.width=r.width+'px'; g.style.height=r.height+'px'; g.style.fontSize=getComputedStyle(drag.t).fontSize; document.body.append(g);
-    if(drag.i>=0) drag.t.classList.add('ghost');
-    play([one(units(drag.c)[0])],{soft:true}); }      // the letter says its own sound as it is picked up
+    if(drag.i>=0) drag.t.classList.add('ghost'); }
   drag.g.style.left=e.clientX+'px'; drag.g.style.top=e.clientY+'px';
   const s=spot(e); document.querySelectorAll('.slot').forEach((q,k)=>q.classList.toggle('over',mode=='cards'&&k==s));
 });
 function spot(e){                      // where a drop at this point would land, or -1
   if(mode=='cards'){
-    let best=-1,d=1e9; document.querySelectorAll('.slot').forEach((q,k)=>{const r=q.getBoundingClientRect(),h=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-12-r.top-r.height/2);if(h<d&&h<r.width*.95){d=h;best=k}}); return best;
+    let best=-1,d=1e9; document.querySelectorAll('.slot').forEach((q,k)=>{const r=q.getBoundingClientRect(),h=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-12-r.top-r.height/2);if(h<d&&h<Math.max(r.width*1.2,110)){d=h;best=k}}); return best;
   }
-  const b=$('board').getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom) return -1;
-  let n=0; for(const q of $('line').children){const r=q.getBoundingClientRect(); if(e.clientX>r.left+r.width/2) n++} return n;
+  return -1;
 }
+const nudge=t=>{t.classList.remove('nudge');void t.offsetWidth;t.classList.add('nudge')};   // picture words are drag only: a tap makes no sound
+let lifted=-1e9;
 const drop=e=>{
+  lifted=e.timeStamp;
   if(!drag||e.pointerId!=drag.id) return; const d=drag; drag=null; d.g?.remove(); d.t.classList.remove('ghost');
   if(e.type=='pointercancel') return drawList();
-  if(!d.g) return d.i>=0?tapPlaced(d.i):tapTray(d.c);
+  if(!d.g) return mode=='cards'?nudge(d.t):d.i>=0?tapPlaced(d.i):tapTray(d.c);
   const s=spot(e); if(s>=0) put(d.c,s,d.i); else if(d.i>=0) remove(d.i); else drawList();
 };
 addEventListener('pointerup',e=>{wake();drop(e)}); addEventListener('pointercancel',drop);
-addEventListener('click',e=>{ const t=e.target.closest('.tile'); if(t&&e.detail==0) t.dataset.w=='list'?tapPlaced(+t.dataset.i):tapTray(t.dataset.c) });
+addEventListener('click',e=>{ const t=e.target.closest('.tile'); if(t&&e.detail==0&&e.timeStamp-lifted>700) t.dataset.w=='list'?tapPlaced(+t.dataset.i):tapTray(t.dataset.c) });
 addEventListener('contextmenu',e=>e.target.closest('input')||e.preventDefault());
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')) return;
