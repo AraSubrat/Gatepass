@@ -25,6 +25,7 @@ for v,q in VO.items():
   for e,p in CE.items():
     if v in S5 or v in 'ee ai ie oa oo ow'.split() and e in CEL: T[f'0.{v}.{e}']='ˈ'+q+p
 T.update({f'0.oy.{e}':'ˈY'+e for e in('nt','nts','ld','st','k')}); T['0.oy.nts']='ˈYnts'
+T.update({f'0.{v}.{e}':'ˈ'+VO[v]+e for v in 'ee ai ie oa oo ow ar or er'.split() for e in('pt','kt','ft')})
 T={k:p for k,p in T.items() if k not in C}
 if __name__=='__main__':
   if sys.argv[1]=='list': print(len(T)); sys.exit()
@@ -32,7 +33,7 @@ if __name__=='__main__':
   lib.AL['A_']=['a']; U.update({'I':['A_','j'],'Y':['ɔ','j'],'ʊ':['ʊ'],'u':['u']})
   def ph(p): return [q for t in re.findall('ɔɹ|ɜɹ|ɑɹ|tʃ|dʒ|.',p.replace('ˈ','')) for q in U.get(t,[t])]
   def sc(x,p): l=lib.lp(x); d=len(x)/SR; return (float(lib.score(l,ph(p)))+max(0,.24-d)*40+max(0,d-.8)*30,lib.greedy(l),round(d,2))
-  sh,of=int(sys.argv[1]),int(sys.argv[2]); import glob; done={k for f in glob.glob('un_?.pkl') for k in pickle.load(open(f,'rb'))} if len(sys.argv)>3 else set(); X='x' if done else ''; ks=[k for k in sorted(T) if k not in done][sh::of]; B={}; t0=time.time()
+  sh,of=int(sys.argv[1]),int(sys.argv[2]); import glob; done={k for f in glob.glob('un_*.pkl') for k in pickle.load(open(f,'rb'))} if len(sys.argv)>3 else set(); X='y' if done else ''; ks=[k for k in sorted(T) if k not in done][sh::of]; B={}; t0=time.time()
   R=[(4,.74,'ˈiːzi. '),(4,.84,'jˈɛs, '),(2,.66,'ˈiːzi. '),(1,.78,'ðə '),(1,.92,'jˈɛs, ')]
   R=R[:2]
   for g,sp,pre in R:

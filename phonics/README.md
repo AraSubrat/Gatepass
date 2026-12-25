@@ -15,7 +15,7 @@ Run it: `cd phonics && python3 -m http.server 8000`, then open `http://localhost
 - `index.html`: the whole app, with no build step.
 - `snd/*.mp3`: many short clips joined end to end, one file per starting sound. `snd/index.json` maps a clip key to `[file, byte offset, byte length]`.
   Keys: `k.a.t` = k+a+t, `k.a.` = "ka", `0.a.t` = "at", `c.k` = "kuh", `w.cat` = whole word, `p.well` = praise, `h.frog.3` = the blended start "fro" of a longer word.
-  `join.mp3` holds the joining pieces and `dic*.mp3` the common words; both load quietly after the rest. Made by `tools/units.py`, `dic.py`, `recw.py`, `saymap.js`, `addpack11.py`.
+  `join.mp3` holds the joining pieces and `dic*.mp3` the common words; both load quietly after the rest. Made by `tools/units.py`, `dic.py`, `recw.py`, `saymap.js`, `addpack11.py`. `fix.mp3` replaces short sounds that ended in a stray hiss (`tools/hissfix.py`).
   To add a level: add its words to a `B…` list and raise `TOP` in `index.html`, add photos and `w.` clips, `h.` clips where the start is a blend, and a `PARTS` entry for spellings the letter rules miss. Words with beats go in `SPLIT` or `SPLIT7`, with a `SAYS` entry where a beat is not read by the rules.
 - `img/`, `credits.json`: photos from Open Images (CC BY 2.0) and their authors.
 - `tools/`: the scripts that made the sounds (Kokoro voice, Apache 2.0) and picked the photos. They hold hard-coded scratch paths and are kept for reference.

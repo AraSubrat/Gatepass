@@ -1,5 +1,5 @@
 # join "vi" and "ind" inside the shared vowel. The same steps run in the page (index.html, join())
-import json,subprocess,numpy as np
+import re,json,subprocess,numpy as np
 O='/home/user/Gatepass/phonics/snd/'; SR=24000
 C=json.load(open(O+'index.json'))['clips']; _p={}
 def clip(k,C=C):
