@@ -3,7 +3,8 @@ const FILES=/*FILES*/{}, SHELL=/*SHELL*/[], BASE=new URL('./',location).pathname
 const key=p=>p+'?v='+FILES[p];
 async function get(p){
   const c=await caches.open(NAME), had=await c.match(key(p)); if(had) return had;
-  const r=await fetch(p,{cache:'no-cache'}); if(r.ok) await c.put(key(p),r.clone()).catch(()=>{}); return r;
+  let r=await fetch(p,{cache:'no-cache'}); if(r.redirected) r=new Response(r.body,{status:r.status,headers:r.headers});      // some hosts send index.html on to /, and a browser refuses such an answer for a page
+  if(r.ok) await c.put(key(p),r.clone()).catch(()=>{}); return r;
 }
 addEventListener('install',e=>e.waitUntil(Promise.all(SHELL.map(async p=>{if(!(await get(p)).ok) throw p}))));
 addEventListener('activate',e=>e.waitUntil((async()=>{
