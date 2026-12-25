@@ -106,18 +106,17 @@ dialog p,dialog li{margin:4px 0;max-width:66ch}
 #won{position:absolute;left:14px;bottom:14px;display:flex;gap:4px;background:#fff;border-radius:99px;padding:8px 16px;box-shadow:0 3px 0 #0003}
 #won svg{width:min(52px,7vw);height:min(52px,7vw)}#won .on{animation:pop .5s backwards}#won .on:nth-child(2){animation-delay:.18s}#won .on:nth-child(3){animation-delay:.36s}
 .slot.ask{animation:ask 1s infinite}.tray .tile.ask{animation:pulse 1s infinite;box-shadow:0 5px 0 #a3520a,0 0 0 6px var(--ink)}
-#map{position:relative;aspect-ratio:16/8;background:#fff5d3;border-radius:24px}
-#map>svg{position:absolute;inset:0;width:100%;height:100%;stroke:#e0a83a;stroke-width:12;stroke-dasharray:2 22}
-.stop{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-42px);display:grid;justify-items:center;line-height:1.25;padding:0;width:120px}
-.stop i{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:700 44px/1 Andika,sans-serif;background:#e4dcea;color:#6d5a80;margin-bottom:5px}
-.stop i svg{width:40px;height:40px}
-.stop.open i{background:var(--tray);color:var(--ink);box-shadow:0 6px 0 #a3520a}
-.stop.here i{background:var(--ink);color:#fff;box-shadow:0 6px 0 #150524}
-.stop.fresh i{animation:pulse 1s infinite}
-.stop b{font-size:17px}.stop span{font-size:15px}.stop b,.stop span{background:#fff5d3;padding:0 6px;border-radius:6px}
-#trail{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 6px}
-#trail i{width:28px;height:28px;border-radius:50%;background:#e4dcea}#trail i.on{background:var(--leaf)}
-#toGo{text-align:center;margin:auto;font-weight:700}
+#home{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;height:100%;width:100%;max-width:1240px;margin:auto}
+#hi{margin:0;text-align:center;font-size:clamp(24px,3.6vw,38px);line-height:1.2}
+#map{position:relative;background:#fff5d3;border-radius:28px;box-shadow:0 8px 0 #d99b12}
+#map>svg{position:absolute;inset:0;width:100%;height:100%;stroke:#e0a83a;stroke-width:12;stroke-dasharray:2 22}#map>.tall{display:none}
+.stop{--d:clamp(64px,min(11.5vw,19vh),132px);position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;justify-items:center;line-height:1.25;padding:0;width:max-content}
+.stop i{width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;margin-bottom:6px;border:5px solid #fff;box-shadow:0 5px 0 #d9b04a;background:conic-gradient(var(--leaf) var(--p),#efd9a0 0)}
+.stop em{width:50%;height:50%;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 calc(var(--d)*.34)/1 Andika,sans-serif}
+.stop.here i{outline:5px solid var(--ink)}
+.stop:active i{transform:translateY(3px)}
+.stop b{font-size:clamp(16px,1.9vw,21px)}.stop span{font-size:clamp(15px,1.6vw,18px)}.stop b,.stop span{background:#fff5d3;padding:0 6px;border-radius:6px}
+#count{align-self:center;font-size:19px;padding:0 6px}
 #mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:10px 0}
 #mine button{border-radius:18px;overflow:hidden;padding:0;background:#f3eef8;font-weight:700;display:grid;grid-template-rows:96px auto;align-items:center}
 #mine img{width:100%;height:96px;object-fit:cover;pointer-events:none}
@@ -156,22 +155,27 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
  footer{grid-template-columns:minmax(0,1fr);justify-items:center}
 }
 @media(max-width:620px){form{grid-template-columns:minmax(0,1fr)}h1{display:none}header .side{flex:none}header{justify-content:space-between;padding-inline:10px}nav button{padding:0 13px}.act{padding:0 14px 0 10px;min-height:48px}.act svg{width:24px;height:24px}.tray{gap:7px}.tray .tile,.tray.all .tile{font-size:min(8vw,34px);border-radius:12px}}
-@media(max-width:700px){
- #map{aspect-ratio:auto;display:grid;gap:10px;padding:14px}#map>svg{display:none}
- .stop{position:static;transform:none;width:100%;grid-template-columns:60px auto 1fr;gap:0 12px;align-items:center;justify-items:start}
- .stop i{width:56px;height:56px;font-size:30px;margin:0 0 6px}.stop i svg{width:28px;height:28px}
+@media(max-aspect-ratio:1/1){
+ #map>.wide{display:none}#map>.tall{display:block}
+ .stop{--d:clamp(56px,min(17vw,10.5vh),120px);left:var(--u);top:var(--v);transform:translate(calc(var(--d)/-2),-50%);grid-template-columns:auto auto;column-gap:clamp(6px,1.6vw,14px);text-align:left;justify-items:start}
+ .stop i{grid-row:1/3;margin:0}.stop b{align-self:end;font-size:clamp(16px,3.2vw,26px)}.stop span{align-self:start;font-size:clamp(15px,2.7vw,22px)}
 }
+@media(max-aspect-ratio:1/1) and (max-width:620px){nav button{padding:0 11px}}
 @media(max-width:360px){.act span{display:none}.act{padding:0 14px}}
 </style></head><body>
 
 <header>
  <h1>Letter box</h1>
- <nav><button id="tCards" aria-pressed="true">Picture words</button><button id="tSand" aria-pressed="false">Letter play</button></nav>
+ <nav><button id="tHome" aria-pressed="true">Map</button><button id="tCards" aria-pressed="false">Picture words</button><button id="tSand" aria-pressed="false">Letter play</button></nav>
  <div class="side"><button class="round" id="help" aria-label="For grown-ups"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 18v.1"/></svg></button></div>
 </header>
 
 <main>
- <section id="cards">
+ <section id="home">
+  <h2 id="hi">Welcome! Pick a level.</h2>
+  <div id="map"></div>
+ </section>
+ <section id="cards" hidden>
   <button id="photo" aria-label="Hear the word"><img alt=""><span id="won" role="img" hidden></span><span class="round"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></span></button>
   <div id="bee" hidden><div class="say3"><button class="act" data-bee="w."><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Word</span></button><button class="act" data-bee="m."><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Meaning</span></button><button class="act" data-bee="s."><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Sentence</span></button></div><p id="beeM"></p><p id="beeS"></p></div>
   <div class="work">
@@ -183,7 +187,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
     <button class="act go" id="next"><span>Next</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
    </div>
    <div class="acts">
-    <button class="act" id="toMap"><svg viewBox="0 0 24 24"><path d="M4 20c0-5 7-3 7-8S6 9 6 5M20 4v9M20 4l-6 2.500L20 9"/></svg><span id="count">Map</span></button>
+    <strong id="count"></strong>
     <button class="act" id="pics"><svg viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7zM13 20c0-5 2-7 7-7"/></svg><span>Stickers</span></button>
    </div>
   </div>
@@ -199,24 +203,23 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
  </section>
 </main>
 
-<footer><div class="tray" id="tray"></div><button id="more">All letters</button></footer>
+<footer id="foot" hidden><div class="tray" id="tray"></div><button id="more">All letters</button></footer>
 <div id="load" role="progressbar" aria-label="Loading sounds"></div>
 
 <dialog id="wake"><button id="wakeGo"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>Tap to play</button></dialog>
 
 <dialog id="dPics"><div><div class="top"><h2>Sticker book</h2><strong id="total"></strong><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
-<dialog id="dMap"><div><div class="top"><h2 id="mapTitle">Map</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="map"></div><div id="trail"></div><p id="toGo"></p></div></dialog>
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Until that level is open or built, they play in the level your child is on, so a name is never locked away. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
+ <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
  <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
- <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter, level 4 has 6-letter and level 5 has 7-letter words. Levels 6 and 7 are the spelling bee. Finishing 15 words opens the next level. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p><button class="btn" id="openUp"></button>
+ <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter, level 4 has 6-letter and level 5 has 7-letter words. Levels 6 and 7 are the spelling bee. Every level is open, so each child can start where it suits. On the map, the circle of a level fills with green as its words are finished: half the words, half green. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p>
  <h3>Silent e</h3><p>In words such as “snake”, the letters read “snak” until the last e lands. Then the e stays silent and the a says its long sound: “snake”.</p>
  <h3>Words in beats</h3><p>In levels 4 and 5 gaps between the boxes show the beats of the word: rab, bit. A few words in level 5 have three: la, dy, bug. When the word is finished, each beat is said on its own and then the whole word. Clapping the beats together helps.</p>
  <h3>Spelling bee</h3><p>There is no photo. The game says the word, what it means and a sentence with it, and your child spells it from all 26 letters. Each letter says its name when it lands, as in a real spelling bee, because words such as “friend” cannot be sounded out. If every box is full and the word is not right yet, the letters to change wiggle. Level 6 has everyday words and level 7 has champion words.</p>
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
  <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. For tricky words such as “the” or “cake”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
- <h3>Start over</h3><p>This clears every star and sticker and closes the levels again. Your own photos and words stay.</p><button id="reset">Clear stars and stickers</button>
+ <h3>Start over</h3><p>This clears every star and sticker and empties the green circles on the map. Your own photos and words stay.</p><button id="reset">Clear stars and stickers</button>
  <h3>Photo credits</h3><p>Photos from Flickr, by way of Open Images, cropped to fit. All are under the <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> licence. The voice is Kokoro, an open computer voice.</p><ul id="credits"></ul>
 </div></dialog>
 
@@ -294,7 +297,7 @@ beautiful|Very pretty to look at.|What a beautiful rainbow!
 chocolate|A sweet, brown treat.|I like chocolate cake.
 necessary|Something you really need.|A coat is necessary in the snow.`;
 const MEAN={}; [BEE1,BEE2].forEach((t,k)=>t.split('\n').forEach(l=>{const [w,m,s]=l.split('|');MEAN[w]={m,s,lv:6+k}}));
-const BUILT=[...B3,...B4,...B5,...B6,...B7,...Object.keys(MEAN)], TOP=7, NEED=15;       // TOP: the highest level built so far; NEED: finished words that open the next one
+const BUILT=[...B3,...B4,...B5,...B6,...B7,...Object.keys(MEAN)], TOP=7;
 let WORDS=BUILT; const mine=new Map();      // word -> {photo, sound, at}: the family's own
 const bee=w=>!mine.has(w)&&!!MEAN[w];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -302,12 +305,10 @@ const src=w=>mine.has(w)?'/_blob/'+mine.get(w).photo:`img/${w}.jpg`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let store={}; try{store=JSON.parse(localStorage.phonics||'{}')}catch{}
 const save=()=>{try{localStorage.phonics=JSON.stringify(store)}catch{}};
-store.done??={}; store.open??={}; store.again??={}; store.turn??=0; store.lv??=1;      // done: word -> best stars; again: word -> turn it comes back
-const lvOf=w=>bee(w)?MEAN[w].lv:Math.min(5,Math.max(1,w.length-2)), isOpen=l=>l==1||l<=TOP&&!!store.open[l];
-const inLevel=l=>WORDS.filter(w=>lvOf(w)==l||mine.has(w)&&!isOpen(lvOf(w)));
+store.done??={}; store.again??={}; store.turn??=0; store.lv??=1;      // done: word -> best stars; again: word -> turn it comes back
+const lvOf=w=>bee(w)?MEAN[w].lv:Math.min(5,Math.max(1,w.length-2));
+const inLevel=l=>WORDS.filter(w=>lvOf(w)==l);
 const finished=l=>inLevel(l).filter(w=>store.done[w]).length;
-let fresh=0;                                      // a level just opened and not yet shown
-const unlock=()=>{const n=store.lv+1;if(n<=TOP&&!isOpen(n)&&finished(store.lv)>=NEED){store.open[n]=1;fresh=n;save();sync()}};
 
 /* ---------- sound ---------- */
 let ctx, idx, live=[], turn=0; const packs={}, clips={};
@@ -326,7 +327,7 @@ async function awake(){
 }
 const askTap=()=>{ if(!$('wake').open&&!document.querySelector('dialog[open]')) $('wake').showModal() };
 $('wake').addEventListener('cancel',e=>e.preventDefault());
-const begin=()=>{ if(!$('wake').open) return; wake(); $('wake').close(); list().some(Boolean)?say():mode=='cards'&&intro() };
+const begin=()=>{ if(!$('wake').open) return; wake(); $('wake').close(); if(mode=='home') return; list().some(Boolean)?say():mode=='cards'&&intro() };
 $('wakeGo').onclick=begin; $('wakeGo').addEventListener('touchend',e=>{e.preventDefault();begin()});      // the touch itself, as a browser can skip the click after a drag
 document.addEventListener('visibilitychange',()=>{ if(ctx) (document.hidden?ctx.suspend():ctx.resume()).catch(()=>{}) });
 for(const e of ['pointerup','touchend','click','keydown']) addEventListener(e,wake,true);
@@ -410,12 +411,13 @@ function phonic(s){            // "catsun" -> [k.a.t, s.u.n]
 }
 
 /* ---------- state ---------- */
-let mode='cards', word='cat', slots=[], line=[], sel=-1, all=false, won=false, few=[], helps=0, asked=-1, got=0;
+let mode='home', word='cat', slots=[], line=[], sel=-1, all=false, won=false, few=[], helps=0, asked=-1, got=0;
 const list=()=>mode=='cards'?slots:line, box=()=>mode=='cards'?$('slots'):$('line');
 const tile=(c,i,where)=>`<button class="tile${V.includes(c)?' v':''}${where!='tray'&&i==sel?' sel':''}" data-c="${c}" data-i="${i}" data-w="${where}"><b>${c}</b></button>`;
 function draw(){
-  $('cards').hidden=mode!='cards'; $('sand').hidden=mode=='cards'; $('more').hidden=mode!='cards'||bee(word);
-  $('tCards').setAttribute('aria-pressed',mode=='cards'); $('tSand').setAttribute('aria-pressed',mode!='cards');
+  $('cards').hidden=mode!='cards'; $('sand').hidden=mode!='sand'; $('home').hidden=mode!='home'; $('foot').hidden=mode=='home'; $('more').hidden=mode!='cards'||bee(word);
+  $('tCards').setAttribute('aria-pressed',mode=='cards'); $('tSand').setAttribute('aria-pressed',mode=='sand'); $('tHome').setAttribute('aria-pressed',mode=='home');
+  if(mode=='home') return drawMap();
   const az=mode!='cards'||all||bee(word); $('tray').className='tray'+(az?' all':''); $('tray').style.setProperty('--c',az?'':few.length>9?Math.ceil(few.length/2):few.length);
   if(az)$('tray').style.removeProperty('--c');
   $('tray').innerHTML=(az?AZ:few).map((c,i)=>tile(c,i,'tray')).join('');
@@ -455,14 +457,13 @@ function card(w,talk=true,m='cards'){
 const nextWord=()=>{                    // a tricky word whose turn has come, else the next unfinished one
   const L=inLevel(store.lv), due=L.find(w=>w!=word&&store.again[w]<=store.turn+1); if(due) return due;
   const i=L.indexOf(word);for(let k=1;k<=L.length;k++){const w=L[(i+k)%L.length];if(!store.done[w])return w}return L[(i+1)%L.length]};
-const count=()=>{$('count').textContent=`Map: level ${store.lv}`};
+const count=()=>{$('count').textContent=`Level ${store.lv}`};
 const later=()=>{ if(helps) store.again[word]=store.turn+3; else if(won) delete store.again[word] };
 const intro=()=>bee(word)?play(['p.spell',...['w.','m.','s.','w.'].map(k=>k+word)],{gap:.4}):play(['p.make','w.'+word],{gap:.04});
-function win(){ won=true; asked=-1; got=helps?helps>1?1:2:3; store.done[word]=Math.max(store.done[word]||0,got); later(); unlock(); save(); sync(); count(); drawList(); party() }
-async function cheer(){                 // the whole word, a little praise, then the map if a level opened
+function win(){ won=true; asked=-1; got=helps?helps>1?1:2:3; store.done[word]=Math.max(store.done[word]||0,got); later(); save(); sync(); count(); drawList(); party() }
+async function cheer(){                 // the whole word, then a little praise
   hop(0,slots.length);
   if(await play(['w.'+word])){ await wait(250); if(won) await play([['p.well','p.yes','p.did','p.great','p.wow'][Math.random()*5|0]]) }
-  if(won&&mode=='cards'&&!document.querySelector('dialog[open]')) celebrate();
 }
 /* spelling bee: the letter that landed says its name, once. The finished word is spelled out and then said */
 async function sayBee(at){
@@ -502,24 +503,19 @@ function help(){                        // say the next sound and show where it 
 $('hint').onclick=()=>ready.then(help);
 
 /* ---------- map and stickers ---------- */
-const STOPS=[[9,66],[22.5,28],[36,66],[49.5,28],[63,66],[76.5,28],[90,66]], NAMES=['3 letters','4 letters','5 letters','6 letters','7 letters','Bee words','Champion'];
-const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', CROWN='<svg viewBox="0 0 24 24"><path d="M4 18h16l1-11-5 4-4-6-4 6-5-4z"/></svg>';
-function openMap(now=0){
-  hush(); $('mapTitle').textContent=now?`Level ${now} is open!`:'Map';
-  $('map').innerHTML=`<svg viewBox="0 0 100 50" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke" points="${STOPS.map(([x,y])=>x+','+y/2).join(' ')}"/></svg>`+NAMES.map((n,k)=>{
-    const l=k+1, o=isOpen(l), sub=o?`${finished(l)} of ${inLevel(l).length}`:l<=TOP?'Locked':'Coming soon';
-    return `<button class="stop${o?' open':''}${l==store.lv?' here':''}${l==now?' fresh':''}" data-lv="${l}" style="--x:${STOPS[k][0]}%;--y:${STOPS[k][1]}%" aria-label="Level ${l}, ${n}, ${sub}"><i>${l==7?CROWN:o?l:l<=TOP?LOCK:l}</i><b>${n}</b><span>${sub}</span></button>`}).join('');
-  const f=finished(store.lv), more=store.lv<TOP&&!isOpen(store.lv+1);
-  $('trail').hidden=$('toGo').hidden=!more; if(more){ $('trail').innerHTML=Array.from({length:NEED},(_,k)=>`<i${k<f?' class="on"':''}></i>`).join(''); $('toGo').textContent=`${NEED-f} more to open level ${store.lv+1}` }
-  if(!$('dMap').open) $('dMap').showModal();
+const STOPS=[[9,72],[22.5,28],[36,72],[49.5,28],[63,72],[76.5,28],[91,72]], TALL=[[22,9],[60,22.6],[22,36.3],[60,50],[22,63.6],[60,77.3],[22,91]], NAMES=['3 letters','4 letters','5 letters','6 letters','7 letters','Bee words','Champion'];
+const road=(c,P)=>`<svg class="${c}" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke" points="${P.join(' ')}"/></svg>`;
+function drawMap(){                     // every level is open; its circle fills with green as its words are finished
+  $('map').innerHTML=road('wide',STOPS)+road('tall',TALL)+NAMES.map((n,k)=>{
+    const l=k+1, f=finished(l), all=inLevel(l).length, [x,y]=STOPS[k], [u,v]=TALL[k];
+    return `<button class="stop${l==store.lv?' here':''}" data-lv="${l}" style="--x:${x}%;--y:${y}%;--u:${u}%;--v:${v}%;--p:${100*f/all}%" aria-label="Level ${l}, ${n}, ${f} of ${all} words done"><i><em>${l}</em></i><b>${n}</b><span>${f} of ${all}</span></button>`}).join('');
 }
-function celebrate(){ if(!fresh) return false; const l=fresh; fresh=0; openMap(l); play(['p.level']); return true }
-$('toMap').onclick=()=>celebrate()||openMap();
-$('map').onclick=e=>{ const b=e.target.closest('.stop'); if(!b) return; const l=+b.dataset.lv; if(!isOpen(l)) return nudge(b.querySelector('i'));
-  $('dMap').close(); if(l!=store.lv){ store.lv=l; card(nextWord()) } };
+function go(m){ const was=mode; mode=m; sel=-1; hush(); draw(); if(m=='cards'&&was=='home'&&!slots.some(Boolean)) intro() }
+$('map').onclick=e=>{ const b=e.target.closest('.stop'); if(!b) return; const l=store.lv=+b.dataset.lv; count();
+  if(lvOf(word)==l&&!won) go('cards'); else card(nextWord()) };      // carry on with a word already started
 function openBook(){
   hush(); const seen=new Set(); let h=''; $('total').textContent=WORDS.reduce((a,w)=>a+(store.done[w]||0),0)+' stars';
-  for(let l=1;l<=TOP;l++){ if(!isOpen(l)) continue; const L=inLevel(l).filter(w=>!seen.has(w)); L.forEach(w=>seen.add(w));
+  for(let l=1;l<=TOP;l++){ const L=inLevel(l).filter(w=>!seen.has(w)); L.forEach(w=>seen.add(w));
     h+=`<h3>Level ${l}: ${L.filter(w=>store.done[w]).length} of ${L.length} stickers</h3><div class="sheet">`+L.map(w=>{const n=store.done[w]||0;
       if(bee(w)) return `<button data-word="${w}" data-lv="${l}" class="${n?'got':''}" aria-label="${n?w+', '+n+' stars':'a word still to spell'}"><span class="wordy">${n?w:'?'}</span><span class="stars">${n?stars(n):''}</span></button>`;
       return `<button data-word="${w}" data-lv="${l}" class="${n?'got':''}" aria-label="${w}, ${n} stars"><img src="${esc(src(w))}" class="${mine.has(w)?'own':''}" alt="" loading="lazy"><span class="stars">${n?stars(n):''}</span></button>`}).join('')+'</div>' }
@@ -609,7 +605,7 @@ addEventListener('pointerup',e=>{wake();drop(e)}); addEventListener('pointercanc
 addEventListener('click',e=>{ const t=e.target.closest('.tile'); if(t&&e.detail==0&&e.timeStamp-lifted>700) t.dataset.w=='list'?tapPlaced(+t.dataset.i):tapTray(t.dataset.c) });
 addEventListener('contextmenu',e=>e.target.closest('input')||e.preventDefault());
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')) return;
+  if(mode=='home'||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')) return;
   if(/^[a-z]$/i.test(e.key)) tapTray(e.key.toLowerCase()); else if(e.key=='Backspace') act.back();
 });
 
@@ -618,31 +614,28 @@ const act={ say:()=>say(), slow, clear(){later();won=false;helps=0;asked=-1;sel=
   back(){const l=list();let i=sel;if(i<0){i=l.length-1;while(i>=0&&!l[i])i--}if(i<0)return;remove(i);if(mode!='cards')sayLine()} };
 document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act[b.dataset.do]());
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-for(const d of [$('dPics'),$('dHelp'),$('dMap')])d.addEventListener('click',e=>e.target==d&&d.close());
+for(const d of [$('dPics'),$('dHelp')])d.addEventListener('click',e=>e.target==d&&d.close());
 $('photo').onclick=()=>play(['w.'+word]);
-$('next').onclick=()=>{ if(!won) later(); celebrate()||card(nextWord()) };
+$('next').onclick=()=>{ if(!won) later(); card(nextWord()) };
 $('more').onclick=()=>{all=!all;draw()};
-$('tCards').onclick=()=>{mode='cards';sel=-1;hush();draw()}; $('tSand').onclick=()=>{mode='sand';sel=-1;hush();draw()};
+$('tHome').onclick=()=>go('home'); $('tCards').onclick=()=>{if(mode!='cards')go('cards')}; $('tSand').onclick=()=>{if(mode!='sand')go('sand')};
 $('pics').onclick=openBook;
 $('grid').onclick=e=>{const b=e.target.closest('[data-word]');if(b){$('dPics').close();store.lv=+b.dataset.lv;card(b.dataset.word)}};
-$('help').onclick=()=>{hush();drawMine();drawOpen();const b=$('reset');b.classList.remove('del');b.textContent='Clear stars and stickers';$('dHelp').showModal()};
-const shut=()=>{for(let l=2;l<=TOP;l++)if(!isOpen(l))return l;return 0};
-const drawOpen=()=>{const l=shut();$('openUp').textContent=l?`Open level ${l} now`:'All levels so far are open';$('openUp').disabled=!l};
-$('openUp').onclick=()=>{store.open[shut()]=1;save();sync();drawOpen()};
+$('help').onclick=()=>{hush();drawMine();const b=$('reset');b.classList.remove('del');b.textContent='Clear stars and stickers';$('dHelp').showModal()};
 $('reset').onclick=()=>{ const b=$('reset'); if(!b.classList.contains('del')){b.classList.add('del');b.textContent='Tap again to clear them all';return}
-  b.classList.remove('del'); Object.assign(store,{done:{},open:{},again:{},turn:0,lv:1,reset:Date.now()}); fresh=0; save(); sync(); drawOpen(); card(inLevel(1)[0],false,mode); b.textContent='Stars and stickers cleared' };
+  b.classList.remove('del'); Object.assign(store,{done:{},again:{},turn:0,lv:1,reset:Date.now()}); save(); sync(); card(inLevel(1)[0],false,mode); b.textContent='Stars and stickers cleared' };
 fetch('credits.json').then(r=>r.json()).then(j=>{for(const w of BUILT){const m=j[w];if(!m)continue;const li=document.createElement('li'),a=document.createElement('a');a.href=m[2];a.textContent=m[1]||w;li.append(w+': ',a,' by '+m[0]);$('credits').append(li)}}).catch(()=>{});
 
 /* ---------- your own words ---------- */
 let col=null, assets=null, state='wait', wanted=null;      // state: wait | ok | off
 const PROG='progress-1'; let syncT=0;
-const sync=()=>{ clearTimeout(syncT); syncT=setTimeout(()=>{ if(state=='ok') col.doc(PROG).set({done:store.done,open:store.open,reset:store.reset||0}).catch(()=>{}) },1200) };
+const sync=()=>{ clearTimeout(syncT); syncT=setTimeout(()=>{ if(state=='ok') col.doc(PROG).set({done:store.done,reset:store.reset||0}).catch(()=>{}) },1200) };
 function merge(m){                        // the newest "clear" wins; otherwise keep the best of both
-  const ok=o=>Object.fromEntries(Object.entries(o||{}).filter(([w,n])=>/^[a-z]{2,12}$/.test(w)&&n>=1&&n<=3)), key=()=>JSON.stringify([Object.entries(store.done).sort(),Object.keys(store.open).sort(),store.reset||0]);
+  const ok=o=>Object.fromEntries(Object.entries(o||{}).filter(([w,n])=>/^[a-z]{2,12}$/.test(w)&&n>=1&&n<=3)), key=()=>JSON.stringify([Object.entries(store.done).sort(),store.reset||0]);
   const far=ok(m?.done), a=m?.reset||0, b=store.reset||0;
-  if(a>b){ store.done=far; store.open={...m.open}; store.reset=a; store.again={}; if(!isOpen(store.lv)) store.lv=1 }
-  else if(a==b&&m){ for(const w in far) store.done[w]=Math.max(store.done[w]||0,far[w]); Object.assign(store.open,m.open) }
-  save(); const same=m&&key()==JSON.stringify([Object.entries(far).sort(),Object.keys(m.open||{}).sort(),a]); if(!same&&(m||Object.keys(store.done).length)) sync();
+  if(a>b){ store.done=far; store.reset=a; store.again={}; }
+  else if(a==b&&m){ for(const w in far) store.done[w]=Math.max(store.done[w]||0,far[w]) }
+  save(); const same=m&&key()==JSON.stringify([Object.entries(far).sort(),a]); if(!same&&(m||Object.keys(store.done).length)) sync();
 }
 const say2=t=>{$('mineMsg').textContent=t};
 function drawMine(){
@@ -662,11 +655,11 @@ $('mine').onclick=e=>{const b=e.target.closest('button');if(b)openForm(b.dataset
     const was=mine.get(word)?.at;
     mine.clear(); for(const d of q.docs){const m=d.data();if(/^[a-z]{2,8}$/.test(d.id)&&m?.photo)mine.set(d.id,m)}
     WORDS=[...mine.keys(),...BUILT.filter(w=>!mine.has(w))];
-    const idle=mode=='cards'&&!slots.some(Boolean);
+    const idle=mode!='sand'&&!slots.some(Boolean);
     if(!WORDS.includes(word)) card(inLevel(store.lv)[0],false,mode);
-    else if(wanted&&mine.has(wanted)&&idle){const w=wanted;wanted=null;card(w,false)}
+    else if(wanted&&mine.has(wanted)&&idle){const w=wanted;wanted=null;card(w,false,mode)}
     else if(was!=mine.get(word)?.at){const im=$('photo').querySelector('img');im.src=src(word);im.className=mine.has(word)?'own':''}
-    count(); drawMine();
+    count(); drawMine(); if(mode=='home') drawMap();
   },()=>{clearTimeout(late);state='off';say2('Your words cannot be reached. Close and reopen the page.');drawMine()});
 })();
 
@@ -759,15 +752,15 @@ $('fDel').onclick=async()=>{
 
 /* ---------- start ---------- */
 const boot=d=>{
-  const at=d?.word||store.at; if(at&&!WORDS.includes(at)) wanted=at; if(!isOpen(store.lv)) store.lv=1; unlock();
-  card(WORDS.includes(d?.word||store.at)?(d?.word||store.at):'cat',false);
-  if(d?.slots?.length==slots.length) slots=d.slots; if(d?.line) line=d.line; if(d?.mode) mode=d.mode; draw(); askTap();
+  const at=d?.word||store.at; if(at&&!WORDS.includes(at)) wanted=at;
+  card(WORDS.includes(d?.word||store.at)?(d?.word||store.at):'cat',false,'home');
+  if(d?.slots?.length==slots.length) slots=d.slots; if(d?.line) line=d.line; if(d?.mode) mode=d.mode; draw(); if(mode!='home') askTap();
 };
 const hot=window.claude?.hot; hot?.snapshot?.(()=>({word,slots,line,mode})); hot?.ready?hot.ready(boot):boot(hot?.data);
 ready.then(async()=>{                  // fetch every sound pack, cards first
   const ps=Object.keys(idx.packs), tot=ps.reduce((a,p)=>a+idx.packs[p],0); let got=0; drawList();
   const q=[...ps], run=async()=>{while(q.length){const p=q.shift();for(let i=0;i<3;i++)try{await pack(p);break}catch{await wait(1500)}got+=idx.packs[p];$('load').style.width=100*got/tot+'%'}};
   await Promise.all([run(),run(),run()]); await wait(500); $('load').remove();
-}).catch(()=>{$('count').textContent='Sounds did not load. Close and reopen the page.'});
+}).catch(()=>{$('hi').textContent=$('count').textContent='Sounds did not load. Close and reopen the page.'});
 }
 </script></body></html>

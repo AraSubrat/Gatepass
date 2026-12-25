@@ -4,7 +4,7 @@ A phonics game for a young child on an iPad. It is separate from the Gatepass ap
 
 - **Picture words**: 165 photos in five levels, 3- to 7-letter words. Letters are dragged. Each letter placed is read together with the ones before it (c, ca, cat).
 - **Spelling bee** (levels 6 and 7): 50 words with a spoken meaning and sentence, no photo, all 26 letters. Each letter says its name. The words are in `BEE1` and `BEE2`; clips are `w.`, `m.`, `s.` and the letter names `n.`.
-- **Levels, stars, stickers**: 15 finished words open the next level. No Help earns 3 stars. Words that needed Help come back. Progress is kept in `localStorage` and in the artifact's `db` as `progress-1`.
+- **Levels, stars, stickers**: The map is the home screen. Every level is open, and its circle fills with green as its words are finished. No Help earns 3 stars. Words that needed Help come back. Progress is kept in `localStorage` and in the artifact's `db` as `progress-1`.
 - **Letter play**: up to eight letters in any order, read as they are spelled.
 - **Your own words**: under the ? button. Photos go to the artifact's `assets` store, words and recordings to its `db` under the viewer's private `data/users/<id>`. This part works only on the published claude.ai page, not when served locally.
 
