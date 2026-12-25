@@ -19,3 +19,8 @@ Run it: `cd phonics && python3 -m http.server 8000`, then open `http://localhost
   To add a level: add its words to a `B…` list and raise `TOP` in `index.html`, add photos and `w.` clips, `h.` clips where the start is a blend, and a `PARTS` entry for spellings the letter rules miss. Words with beats go in `SPLIT` or `SPLIT7`, with a `SAYS` entry where a beat is not read by the rules.
 - `img/`, `credits.json`: photos from Open Images (CC BY 2.0) and their authors.
 - `tools/`: the scripts that made the sounds (Kokoro voice, Apache 2.0) and picked the photos. They hold hard-coded scratch paths and are kept for reference.
+
+## Public website version
+
+`python3 tools/build_web.py OUT` makes a folder any static host can serve, at any address. It puts nothing online. From the same `index.html` it adds `window.SITE`, smaller WebP photos, the font, icons, `privacy.html` and `sw.js`.
+With `SITE` set, own words, photos and recordings go to IndexedDB on the device instead of the Claude account, `sw.js` keeps every file for offline play, and a content policy blocks requests to other sites. `sw.js` lists a hash per file: after a rebuild only changed files are fetched, and the new version appears the next time the game is opened. `tools/site_test.js` checks all of this.

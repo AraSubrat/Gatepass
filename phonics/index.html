@@ -210,7 +210,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 
 <dialog id="dPics"><div><div class="top"><h2>Sticker book</h2><strong id="total"></strong><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="grid"></div></div></dialog>
 <dialog id="dHelp"><div><div class="top"><h2>For grown-ups</h2><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Tap one to change it. They are saved with this page in your Claude account, so they appear wherever you sign in.</p><div id="mine"></div><p id="mineMsg" role="status"></p>
+ <h3>Your own photos and words</h3><p>Add family, pets, toys or a name. They come first in the level that matches their length. Tap one to change it. <span id="kept">They are saved with this page in your Claude account, so they appear wherever you sign in.</span></p><div id="mine"></div><p id="mineMsg" role="status"></p>
  <h3>Picture words</h3><p>Tap the photo to hear the word. Drag a letter into a box. When it lands, the letters so far are read together, once: c, then ca, then cat. To swap a letter, drag a new one on top. To remove one, drag it out of its box.</p>
  <h3>Levels, stars and stickers</h3><p>Level 1 has 3-letter words, level 2 has 4-letter, level 3 has 5-letter, level 4 has 6-letter and level 5 has 7-letter words. Levels 6 and 7 are the spelling bee. Every level is open, so each child can start where it suits. On the map, the circle of a level fills with green as its words are finished: half the words, half green. A word finished without Help earns 3 stars, with one Help 2 stars, and with more Help 1 star. Wrong letters never cost a star. Help says the sound that comes next and shows its letter. Words that needed Help come back a few turns later. Each finished picture becomes a sticker, and tapping any picture in the sticker book plays it.</p>
  <h3>Silent e</h3><p>In words such as “snake”, the letters read “snak” until the last e lands. Then the e stays silent and the a says its long sound: “snake”.</p>
@@ -219,6 +219,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
  <h3>A wrong letter is part of the game</h3><p>Nothing buzzes. The game says the word your child actually built, such as “kit”, and then the picture’s word, “cat”, so the difference is easy to hear and fix.</p>
  <h3>Letter play</h3><p>Tap letters to add them, up to eight, in any order. To swap one, tap it and then tap its replacement. Pairs such as sh, ch, th, ee and oo make their joint sound. Real words are said properly, and made-up ones are read smoothly the way they are spelled. For tricky words such as “the” or “said”, the letters are read first, then the real word.</p>
  <h3>No sound?</h3><p>If “Tap to play” appears, tap it: the iPad needs one tap to start sound. Turn up the volume and check that silent mode is off in Control Centre. The first few seconds load the sounds, shown by the bar along the bottom.</p>
+ <div id="site" hidden><h3>Keep it on the iPad</h3><p>In Safari, tap the Share button and then “Add to Home Screen”. The game then opens like an app, works without the internet once everything has loaded, and keeps stars and your own words safe. In an ordinary browser tab, an iPad may clear them if the game is not used for a week.</p><p id="off" role="status"></p>
+ <h3>Privacy</h3><p>No account, no adverts and no tracking. Stars, photos and recordings stay on this device. <a href="privacy.html">Read the privacy note</a>.</p></div>
  <h3>Start over</h3><p>This clears every star and sticker and empties the green circles on the map. Your own photos and words stay.</p><button id="reset">Clear stars and stickers</button>
  <h3>Photo credits</h3><p>Photos from Flickr, by way of Open Images, cropped to fit. All are under the <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> licence. The voice is Kokoro, an open computer voice.</p><ul id="credits"></ul>
 </div></dialog>
@@ -301,7 +303,8 @@ const BUILT=[...B3,...B4,...B5,...B6,...B7,...Object.keys(MEAN)], TOP=7;
 let WORDS=BUILT; const mine=new Map();      // word -> {photo, sound, at}: the family's own
 const bee=w=>!mine.has(w)&&!!MEAN[w];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const src=w=>mine.has(w)?'/_blob/'+mine.get(w).photo:`img/${w}.jpg`;
+const own=p=>p.startsWith('data:')?p:'/_blob/'+p;
+const src=w=>mine.has(w)?own(mine.get(w).photo):`img/${w}.jpg`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let store={}; try{store=JSON.parse(localStorage.phonics||'{}')}catch{}
 const save=()=>{try{localStorage.phonics=JSON.stringify(store)}catch{}};
@@ -313,7 +316,7 @@ const finished=l=>inLevel(l).filter(w=>store.done[w]).length;
 /* ---------- sound ---------- */
 let ctx, idx, live=[], turn=0; const packs={}, clips={};
 const ready=fetch('snd/index.json').then(r=>r.json()).then(j=>idx=j);
-const pack=async p=>{await ready;return packs[p]??=fetch(`snd/${p}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[p];throw e})};
+const pack=async p=>{await ready;return packs[p]??=fetch(`snd/${p}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{if(b.byteLength!=idx.packs[p])throw 0;return b}).catch(e=>{delete packs[p];throw e})};
 function wake(){
   if(!ctx){ try{navigator.audioSession.type='playback'}catch{} ctx=new (window.AudioContext||webkitAudioContext)() }
   if(ctx.state!='running') ctx.resume().catch(()=>{});
@@ -740,11 +743,18 @@ function drawMine(){
 }
 $('mine').onclick=e=>{const b=e.target.closest('button');if(b)openForm(b.dataset.own)};
 (async()=>{
+  if(window.SITE){                          // the public website: words live on this device only
+    $('site').hidden=false; $('kept').textContent='They are saved on this device only and are never sent anywhere.';
+    try{const l=await device();col=l.col;assets=l.assets}catch{state='off';say2('This browser does not let the game save your own words. A private window can cause this.');restore(false);return}
+    return listen();
+  }
   const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
   say2('Loading your words…');
   const [db,as,user]=await Promise.all([use('db'),use('assets'),use('user')]), id=await user?.id?.();
   if(!db||!as||!id){state='off';say2('Your own words need you to be signed in to Claude, as the owner of this page.');restore(false);return}
-  col=db.collection('data/users/'+id); assets=as;
+  col=db.collection('data/users/'+id); assets=as; listen();
+})();
+function listen(){
   const late=setTimeout(()=>say2('Your words cannot be reached yet. Check the internet connection.'),10000);
   col.onSnapshot(q=>{
     if(!q.metadata.fromCache){clearTimeout(late);say2('');if(state!='ok'){state='ok';restore(true)}}
@@ -758,7 +768,16 @@ $('mine').onclick=e=>{const b=e.target.closest('button');if(b)openForm(b.dataset
     else if(was!=mine.get(word)?.at){const im=$('photo').querySelector('img');im.src=src(word);im.className=mine.has(word)?'own':''}
     count(); drawMine(); if(mode=='home') drawMap();
   },()=>{clearTimeout(late);state='off';say2('Your words cannot be reached. Close and reopen the page.');drawMine()});
-})();
+}
+/* the same few calls as the Claude database, kept in this browser. A photo is stored as its data: address */
+async function device(){
+  const ask=q=>new Promise((y,n)=>{q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)}), o=indexedDB.open('letter-box',1); o.onupgradeneeded=()=>o.result.createObjectStore('words');
+  const d=await ask(o), st=m=>d.transaction('words',m).objectStore('words'); let tell=()=>{};
+  const write=async(f,quiet)=>{ const t=d.transaction('words','readwrite'); f(t.objectStore('words')); await new Promise((y,n)=>{t.oncomplete=y;t.onabort=t.onerror=()=>n({code:t.error?.name=='QuotaExceededError'?'quota_exceeded':'x'})}); if(!quiet) await tell() };
+  return {assets:{upload:b=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y({id:r.result});r.onerror=n;r.readAsDataURL(b)}),delete:async()=>{}},
+    col:{doc:id=>({set:v=>{if(id!=PROG)navigator.storage?.persist?.().catch(()=>{});return write(s=>s.put(v,id),id==PROG)},delete:()=>write(s=>s.delete(id))}),
+      onSnapshot(cb,bad){ tell=async()=>{const s=st('readonly'),[k,v]=await Promise.all([ask(s.getAllKeys()),ask(s.getAll())]);cb({docs:k.map((id,i)=>({id,data:()=>v[i]})),metadata:{fromCache:false}})}; tell().catch(bad) }}};
+}
 
 /* the form; the draft survives a reload, since allowing the microphone reloads the page */
 let f=null, rec=null, busy=false;            // f: {old, photo:dataURL|null, sound:b64|null, word}
@@ -822,7 +841,7 @@ async function preview(){
 }
 $('fPlay').onclick=()=>preview();
 const dropPhoto=id=>assets.delete(id).catch(()=>{});
-const why=e=>e?.code=='quota_exceeded'?'The storage is full. Delete a word to make room.':'It could not be saved. Check the internet connection and try again.';
+const why=e=>e?.code=='quota_exceeded'?'The storage is full. Delete a word to make room.':window.SITE?'It could not be saved on this device. Try again.':'It could not be saved. Check the internet connection and try again.';
 $('form').onsubmit=async e=>{
   e.preventDefault(); if(busy) return; const w=typed(), msg=t=>{$('fMsg').textContent=t}, old=f.old&&mine.get(f.old);
   if(rec) return msg('Tap Stop first.');
@@ -847,6 +866,16 @@ $('fDel').onclick=async()=>{
   catch(err){ $('fMsg').textContent='It could not be deleted. Try again.' } finally{ busy=false }
 };
 
+/* website only: sw.js keeps every file it passes on, so ask once for each one that is not kept yet */
+async function offline(){
+  try{ await navigator.serviceWorker.ready; const all=await (await fetch('files.json')).json(), c=await caches.open('letter-box'); let left=0;
+    const q=[]; for(const [p,h] of Object.entries(all)) if(!await c.match(p+'?v='+h)) q.push(p);
+    const run=async()=>{while(q.length){const p=q.shift();try{const r=await fetch(p);await r.arrayBuffer();if(!r.ok)left++}catch{left++} $('off').textContent=`Getting ready to work without the internet: ${q.length} files to go.`}}; await Promise.all([run(),run()]);
+    $('off').textContent=left?'Not everything is stored yet. Open the game again with the internet on.':'Ready to play without the internet.';
+  }catch{}
+}
+if(window.SITE) navigator.serviceWorker?.register('sw.js').catch(()=>{});
+
 /* ---------- start ---------- */
 const boot=d=>{
   const at=d?.word||store.at; if(at&&!WORDS.includes(at)) wanted=at;
@@ -855,10 +884,11 @@ const boot=d=>{
 };
 const hot=window.claude?.hot; hot?.snapshot?.(()=>({word,slots,line,mode})); hot?.ready?hot.ready(boot):boot(hot?.data);
 ready.then(async()=>{                  // fetch every sound pack, cards first
-  const ps=Object.keys(idx.packs).filter(p=>p!='join'&&!p.startsWith('dic')), tot=ps.reduce((a,p)=>a+idx.packs[p],0); let got=0; drawList();
+  const first=['words','fix','0'], ps=[...first,...Object.keys(idx.packs).filter(p=>p!='join'&&!p.startsWith('dic')&&!first.includes(p))], tot=ps.reduce((a,p)=>a+idx.packs[p],0); let got=0; drawList();
   const q=[...ps], run=async()=>{while(q.length){const p=q.shift();for(let i=0;i<3;i++)try{await pack(p);break}catch{await wait(1500)}got+=idx.packs[p];$('load').style.width=100*got/tot+'%'}};
   await Promise.all([run(),run(),run()]); await wait(500); $('load').remove();
   for(const p in idx.packs) await pack(p).catch(()=>{});      // then the big dictionary, quietly
+  if(window.SITE&&navigator.serviceWorker) offline();
 }).catch(()=>{$('hi').textContent=$('count').textContent='Sounds did not load. Close and reopen the page.'});
 }
 </script></body></html>

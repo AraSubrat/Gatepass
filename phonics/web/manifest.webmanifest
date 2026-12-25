@@ -1,0 +1,2 @@
+{"name":"Phonics letter box","short_name":"Letter box","description":"Drag letters, hear the sounds, build words.","start_url":"./","scope":"./","display":"standalone","background_color":"#ffd04a","theme_color":"#ffd04a","lang":"en","categories":["education","kids"],
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
